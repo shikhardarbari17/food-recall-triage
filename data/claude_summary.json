@@ -1,43 +1,88 @@
 {
   "mode": "shadow",
   "model": "claude-sonnet-5-6",
-  "prompt_version": "p1",
+  "prompt_version": "p2",
   "results": {
     "live": {
       "graded": 2,
       "class_1": 1,
-      "claude_exact_right": 2,
       "model_exact_right": 2,
-      "sure": 1,
-      "sure_and_right": 1,
-      "would_leave_review": 1,
-      "would_miss_high_risk": 0,
-      "would_false_alarm": 0,
-      "cost_usd": 0.0076
+      "claude_exact_right": 1,
+      "claude_sure": 1,
+      "claude_sure_and_right": 1,
+      "model_alone": {
+        "to_person": 2,
+        "missed_high_risk": 0,
+        "high_risk_calls": 0,
+        "false_alarms": 0
+      },
+      "claude_alone": {
+        "to_person": 1,
+        "missed_high_risk": 0,
+        "high_risk_calls": 1,
+        "false_alarms": 0
+      },
+      "combined": {
+        "to_person": 1,
+        "missed_high_risk": 0,
+        "high_risk_calls": 1,
+        "false_alarms": 0
+      },
+      "cost_usd": 0.008
     },
     "test": {
-      "graded": 21,
-      "class_1": 12,
-      "claude_exact_right": 18,
-      "model_exact_right": 14,
-      "sure": 14,
-      "sure_and_right": 13,
-      "would_leave_review": 14,
-      "would_miss_high_risk": 0,
-      "would_false_alarm": 1,
-      "cost_usd": 0.1012
+      "graded": 36,
+      "class_1": 14,
+      "model_exact_right": 23,
+      "claude_exact_right": 30,
+      "claude_sure": 25,
+      "claude_sure_and_right": 22,
+      "model_alone": {
+        "to_person": 21,
+        "missed_high_risk": 0,
+        "high_risk_calls": 2,
+        "false_alarms": 0
+      },
+      "claude_alone": {
+        "to_person": 11,
+        "missed_high_risk": 0,
+        "high_risk_calls": 13,
+        "false_alarms": 2
+      },
+      "combined": {
+        "to_person": 18,
+        "missed_high_risk": 0,
+        "high_risk_calls": 9,
+        "false_alarms": 1
+      },
+      "cost_usd": 0.1619
     },
     "all": {
-      "graded": 23,
-      "class_1": 13,
-      "claude_exact_right": 20,
-      "model_exact_right": 16,
-      "sure": 15,
-      "sure_and_right": 14,
-      "would_leave_review": 15,
-      "would_miss_high_risk": 0,
-      "would_false_alarm": 1,
-      "cost_usd": 0.1088
+      "graded": 38,
+      "class_1": 15,
+      "model_exact_right": 25,
+      "claude_exact_right": 31,
+      "claude_sure": 26,
+      "claude_sure_and_right": 23,
+      "model_alone": {
+        "to_person": 23,
+        "missed_high_risk": 0,
+        "high_risk_calls": 2,
+        "false_alarms": 0
+      },
+      "claude_alone": {
+        "to_person": 12,
+        "missed_high_risk": 0,
+        "high_risk_calls": 14,
+        "false_alarms": 2
+      },
+      "combined": {
+        "to_person": 19,
+        "missed_high_risk": 0,
+        "high_risk_calls": 10,
+        "false_alarms": 1
+      },
+      "cost_usd": 0.1699
     }
   }
 }
