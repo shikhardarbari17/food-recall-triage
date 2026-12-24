@@ -27,7 +27,7 @@ class Fake:
 
 def setup(tmp_path):
     shutil.copytree(ROOT / "data", tmp_path / "data")
-    for f in ("claude_reads.csv", "claude_summary.json"):
+    for f in ("claude_reads.csv", "claude_summary.json", "decisions.csv"):
         (tmp_path / "data" / f).unlink(missing_ok=True)
     return tmp_path
 
@@ -71,7 +71,17 @@ def test_failure_saves_nothing_wrong(tmp_path):
     assert len(sr.read_csv(root / sr.READS)) == 0
 
 
-def test_would_be_bucket():
-    assert sr.would_be("Class 1", "sure") == "High risk"
-    assert sr.would_be("Class 2", "sure") == "Not flagged"
-    assert sr.would_be("Class 1", "not sure") == "Human review"
+def test_combined_rule():
+    assert sr.decide("Class 1", "Class 1", "sure") == "High risk"
+    assert sr.decide("Class 2", "Class 2", "sure") == "Not flagged"
+    assert sr.decide("Class 1", "Class 1", "not sure") == "Human review"
+    assert sr.decide("Class 2", "Class 1", "sure") == "Human review"
+    assert sr.decide("Class 2", "Class 3", "sure") == "Human review"
+
+
+def test_claude_is_not_shown_the_models_opinion():
+    past, preds = sr.read_csv(ROOT / "data/past_recalls.csv"), sr.read_csv(ROOT / "data/predictions.csv")
+    r = preds.iloc[-3].to_dict()
+    a = sr.question(r, sr.similar(r, past))
+    b = sr.question({**r, "p_class_1": "0.99", "predicted_class": "Class 3", "bucket": "x"}, sr.similar(r, past))
+    assert a == b and "%" not in a.replace(r["title"], "")
