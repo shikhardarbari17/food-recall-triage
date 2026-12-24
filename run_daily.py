@@ -1,6 +1,6 @@
 """Check the government file and score only what is new.
 
-- No change in the file: log the check and stop.
+- No change in the file, or an outdated copy of it: log the check and stop.
 - New recall: score it once with the current model. That prediction is locked.
 - Official class added or changed: regrade the locked prediction and log the change.
 - Wording edited: log it. The prediction stays.
@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import joblib
@@ -28,6 +29,13 @@ def read(path, cols=None):
     if Path(path).exists():
         return pd.read_csv(path, dtype=str, keep_default_na=False)
     return pd.DataFrame(columns=cols)
+
+
+def is_older(new_time, last_time):
+    """The government's servers sometimes hand out yesterday's copy after today's. Never go backwards."""
+    if not new_time or not last_time:
+        return False
+    return parsedate_to_datetime(new_time) < parsedate_to_datetime(last_time)
 
 
 def compare(food, known, preds, model, card, now):
@@ -81,6 +89,8 @@ def main(root="."):
     preds = read(root / "data/predictions.csv")
     if raw is None:
         log.update(result="Nothing new", file_time=info["file_time"] or state["file_time"])
+    elif is_older(info["file_time"], state["file_time"]):
+        log.update(result="Outdated copy ignored", file_time=state["file_time"])
     else:
         food, sha = check(raw)
         known = read(root / "data/known_recalls.csv")

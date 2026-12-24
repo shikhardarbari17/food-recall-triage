@@ -128,3 +128,17 @@ def test_unchanged_file_is_logged_and_scores_nothing(tmp_path, monkeypatch):
     run_daily.main(tmp_path)
     assert (tmp_path / "data/predictions.csv").read_bytes() == before
     assert pd.read_csv(tmp_path / "data/run_log.csv").iloc[-1]["result"] == "Nothing new"
+
+
+def test_outdated_copy_is_ignored(tmp_path, monkeypatch):
+    """Seen for real on 2026-12-24: the server returned the previous day's file after the new one."""
+    for d in ("data", "models"):
+        shutil.copytree(ROOT / d, tmp_path / d)
+    state = json.loads((tmp_path / "data/state.json").read_text())
+    state["file_time"] = "Thu, 24 Dec 2026 02:21:27 GMT"
+    (tmp_path / "data/state.json").write_text(json.dumps(state))
+    before = {n: (tmp_path / "data" / n).read_bytes() for n in ("predictions.csv", "known_recalls.csv", "state.json")}
+    monkeypatch.setattr(run_daily, "download", lambda etag: (b"old copy", {"etag": "old", "file_time": "Wed, 23 Dec 2026 02:27:09 GMT"}))
+    run_daily.main(tmp_path)
+    assert before == {n: (tmp_path / "data" / n).read_bytes() for n in before}
+    assert pd.read_csv(tmp_path / "data/run_log.csv").iloc[-1]["result"] == "Outdated copy ignored"
