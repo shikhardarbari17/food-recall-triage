@@ -35,7 +35,7 @@ jobs:
           set -o pipefail
           python run_daily.py | tee result.txt
           { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Claude second read (shadow mode)
+      - name: Claude reads new recalls and the combined rule decides
         id: claude
         continue-on-error: true
         env:

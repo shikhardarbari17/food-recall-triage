@@ -4,14 +4,14 @@ A risk triage system for Canadian food recalls. It predicts how the Canadian Foo
 
 **Not for safety decisions.** For real recall information, use the official [Recalls and Safety Alerts](https://recalls-rappels.canada.ca/en) site.
 
-**Status:** version 0 scores recalls daily. Claude reads every new recall too, and the combined decision runs in shadow mode: it is saved, but it is not the official result yet. Still to come: a dashboard.
+**Status:** version 0 scores recalls daily. Claude reads every new recall too, and their combined decision is the official result, as an early trial. Still to come: a dashboard.
 
 ## How it works
 
 1. Once a day, `run_daily.py` checks the government file. If nothing changed, it logs the check and stops.
 2. Each new recall is scored once. That prediction is locked and never rewritten.
-3. The score decides the bucket: **Not flagged**, **Human review** or **High risk**.
-4. The prediction is graded against the official class. Later changes to that class are logged.
+3. Claude reads the same recall independently. The two opinions together decide the bucket: **Not flagged**, **Human review** or **High risk**.
+4. The decision is graded against the official class. Later changes to that class are logged.
 
 "Not flagged" means "not predicted to be Class 1". It does not mean safe.
 
@@ -27,12 +27,13 @@ History replayed blind: 890 recalls from 2023 to December 2026, each quarter sco
 
 Live results are kept separate in `data/summary.json`.
 
-## Claude and the model together (shadow mode)
+## Claude and the model together (early trial)
 
 Claude reads every new recall. It gets CFIA's class definitions, the recall text and six similar earlier recalls with their official classes. It does not see the official class or the model's opinion. It returns a class, a reason, and "sure" or "not sure".
 
 - **Same class, and Claude is sure:** sorted automatically.
 - **Different classes, or Claude has a reservation:** a person decides.
+- **Claude could not read it yet:** a person decides.
 
 Test on all 38 classified food recalls from November and December 2026, after Claude's training data ends:
 
@@ -59,7 +60,7 @@ Test on all 38 classified food recalls from November and December 2026, after Cl
 | `run_daily.py` | The daily check |
 | `triage.py` | Scoring rules, buckets and grading |
 | `build_version.py` | Trains a model version and replays history |
-| `second_reader.py` | Claude's reading and the combined rule, in shadow mode |
+| `second_reader.py` | Claude's reading and the combined rule |
 | `download_feed.py` | Downloads and checks the government file |
 | `tests/` | Checks for edited recalls, late classes and broken files |
 | `data/predictions.csv` | Every prediction and its grade |

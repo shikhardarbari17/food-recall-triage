@@ -1,6 +1,7 @@
 """Claude reads every new recall and judges it independently of the model.
 
-SHADOW MODE: the combined decision is worked out and saved, but it is not the official result yet.
+The combined decision is the OFFICIAL RESULT since 2026-12-24, as an early trial approved by the project
+owner. The model's own bucket stays in predictions.csv for comparison.
 
 The rule: if Claude and the model pick the same class and Claude is sure, the recall is sorted
 automatically. If they disagree, or Claude has any reservation, a person decides.
@@ -124,6 +125,16 @@ def decisions(preds, reads):
     return d
 
 
+def waiting(preds, reads):
+    """Live recalls Claude has not read yet, for example after an outage. A person decides those."""
+    done = set(reads.loc[reads["prompt_version"] == PROMPT_VERSION, "nid"])
+    w = preds[(preds["source"] == "live") & ~preds["nid"].isin(done)]
+    w = w[["nid", "title", "last_updated", "official_class", "predicted_class", "bucket"]].rename(
+        columns={"predicted_class": "model_class", "bucket": "model_bucket"})
+    return w.assign(kind="live", combined_bucket=triage.REVIEW, why="Claude has not read it yet",
+                    combined_outcome=[triage.outcome(triage.REVIEW, o) for o in w["official_class"]])
+
+
 def score(bucket, official):
     one = official == "Class 1"
     return {"to_person": int((bucket == triage.REVIEW).sum()), "missed_high_risk": int(((bucket == triage.NOT_FLAGGED) & one).sum()),
@@ -177,8 +188,8 @@ def main(kind, client=None, root="."):
             print(f"READ {a['official_class']} ({a['confidence']}) | official {r['official_class'] or 'none yet'} | {r['title'][:90]}")
         reads = pd.concat([reads, pd.DataFrame(rows, columns=COLS).astype(str)], ignore_index=True)
         reads.to_csv(root / READS, index=False)
-    decisions(preds, reads).to_csv(root / "data/decisions.csv", index=False)
-    rep = {"mode": "shadow", "model": MODEL, "prompt_version": PROMPT_VERSION, "results": report(preds, reads)}
+    pd.concat([decisions(preds, reads), waiting(preds, reads)], ignore_index=True).to_csv(root / "data/decisions.csv", index=False)
+    rep = {"mode": "official since 2026-12-24 (early trial)", "model": MODEL, "prompt_version": PROMPT_VERSION, "results": report(preds, reads)}
     (root / "data/claude_summary.json").write_text(json.dumps(rep, indent=2) + "\n")
     print(json.dumps(rep["results"], indent=1))
     return 1 if failed else 0

@@ -32,7 +32,7 @@ def setup(tmp_path):
     return tmp_path
 
 
-def test_shadow_mode_never_touches_predictions_and_reads_once(tmp_path):
+def test_model_predictions_are_never_touched_and_each_recall_is_read_once(tmp_path):
     root = setup(tmp_path)
     before = (root / "data/predictions.csv").read_bytes()
     c = Fake()
@@ -85,3 +85,10 @@ def test_claude_is_not_shown_the_models_opinion():
     a = sr.question(r, sr.similar(r, past))
     b = sr.question({**r, "p_class_1": "0.99", "predicted_class": "Class 3", "bucket": "x"}, sr.similar(r, past))
     assert a == b and "%" not in a.replace(r["title"], "")
+
+
+def test_unread_live_recall_goes_to_a_person(tmp_path):
+    root = setup(tmp_path)
+    assert sr.main("live", Fake(fail=True), root) == 1
+    d = sr.read_csv(root / "data/decisions.csv")
+    assert len(d) > 0 and set(d["combined_bucket"]) == {"Human review"} and set(d["why"]) == {"Claude has not read it yet"}
