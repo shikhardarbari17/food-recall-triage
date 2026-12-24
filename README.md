@@ -4,7 +4,7 @@ A risk triage system for Canadian food recalls. It predicts how the Canadian Foo
 
 **Not for safety decisions.** For real recall information, use the official [Recalls and Safety Alerts](https://recalls-rappels.canada.ca/en) site.
 
-**Status:** version 0 scores recalls daily. Claude reads the unsure ones in shadow mode: its opinions are saved, but they move nothing yet. Still to come: a dashboard.
+**Status:** version 0 scores recalls daily. Claude reads every new recall too, and the combined decision runs in shadow mode: it is saved, but it is not the official result yet. Still to come: a dashboard.
 
 ## How it works
 
@@ -27,19 +27,24 @@ History replayed blind: 890 recalls from 2023 to December 2026, each quarter sco
 
 Live results are kept separate in `data/summary.json`.
 
-## Claude as second reader (shadow mode)
+## Claude and the model together (shadow mode)
 
-For each recall in Human review, Claude gets CFIA's class definitions, the recall text, the model's scores and six similar earlier recalls with their official classes. It returns a class, a reason, and "sure" or "not sure".
+Claude reads every new recall. It gets CFIA's class definitions, the recall text and six similar earlier recalls with their official classes. It does not see the official class or the model's opinion. It returns a class, a reason, and "sure" or "not sure".
 
-First test: 23 unsure recalls from November and December 2026, after the model's training data ends.
+- **Same class, and Claude is sure:** sorted automatically.
+- **Different classes, or Claude has a reservation:** a person decides.
 
-| Method | Exact class right |
-|---|---|
-| Version 0 model alone | 16 of 23 |
-| Copying the class of the closest past recall | 18 of 23 |
-| Claude | 20 of 23 |
+Test on all 38 classified food recalls from November and December 2026, after Claude's training data ends:
 
-Claude was "sure" on 15 and right on 14 of those. **This is a small sample.** The gap between Claude and the model could still be luck, and most of the gain may come from showing it similar past recalls. It stays in shadow mode until there is more evidence.
+| | Model alone | Claude and model together |
+|---|---|---|
+| Exact class right | 25 of 38 | Claude: 31 of 38 |
+| Sent to a person | 23 | 19 |
+| High-risk recalls caught automatically (of 15) | 2 | 9 |
+| High-risk recalls missed | 0 | 0 |
+| False alarms | 0 | 1 |
+
+**This is a small sample.** Claude's lead over the model could still be luck. Every opinion is in `data/claude_reads.csv` and every combined decision in `data/decisions.csv`.
 
 ## Known limits
 
@@ -54,11 +59,12 @@ Claude was "sure" on 15 and right on 14 of those. **This is a small sample.** Th
 | `run_daily.py` | The daily check |
 | `triage.py` | Scoring rules, buckets and grading |
 | `build_version.py` | Trains a model version and replays history |
-| `second_reader.py` | Asks Claude for a second opinion, in shadow mode |
+| `second_reader.py` | Claude's reading and the combined rule, in shadow mode |
 | `download_feed.py` | Downloads and checks the government file |
 | `tests/` | Checks for edited recalls, late classes and broken files |
 | `data/predictions.csv` | Every prediction and its grade |
 | `data/claude_reads.csv` | Every Claude opinion, with its reason |
+| `data/decisions.csv` | Model, Claude and combined decision side by side |
 | `data/run_log.csv`, `data/events.csv` | Every run, and every change to a known recall |
 
 Contains information licensed under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada). Source: [Recalls and Safety Alerts dataset](https://open.canada.ca/data/en/dataset/d38de914-c94c-429b-8ab1-8776c31643e3).
