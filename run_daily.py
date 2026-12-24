@@ -103,6 +103,7 @@ def main(root="."):
             pd.concat([old, pd.DataFrame(events, columns=EVENT_COLS)]).to_csv(root / "data/events.csv", index=False)
         preds.to_csv(root / "data/predictions.csv", index=False)
         known.to_csv(root / "data/known_recalls.csv", index=False)
+        triage.past_table(food).to_csv(root / "data/past_recalls.csv", index=False)
         state = {"etag": info["etag"], "file_time": info["file_time"], "sha256": sha, "food_records": len(food)}
         (root / "data/state.json").write_text(json.dumps(state, indent=2) + "\n")
         for r in preds.tail(len(new)).to_dict("records") if new else []:

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "37 10 * * *"   # 5:37 am Toronto in winter, 6:37 am in summer
   workflow_dispatch:
+    inputs:
+      claude_test:
+        description: Also run the one-time Claude test on recent past recalls
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,6 +35,17 @@ jobs:
           set -o pipefail
           python run_daily.py | tee result.txt
           { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Claude second read (shadow mode)
+        id: claude
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_TEST: ${{ inputs.claude_test }}
+        run: |
+          set -o pipefail
+          python second_reader.py live | tee claude.txt
+          if [ "$CLAUDE_TEST" = "true" ]; then python second_reader.py test | tee -a claude.txt; fi
+          { echo '```'; cat claude.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Save the results
         run: |
           git config user.name "github-actions[bot]"
@@ -37,3 +53,8 @@ jobs:
           git add data
           git diff --cached --quiet || git commit -m "Daily check $(date -u +%F)"
           git push
+      - name: Report a Claude problem
+        if: steps.claude.outcome == 'failure'
+        run: |
+          echo "::error::The Claude step had a problem. The recall scoring above was saved normally."
+          exit 1

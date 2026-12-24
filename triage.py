@@ -89,3 +89,10 @@ def summarize(p):
     out["review_share"] = round(out["human_review"] / len(g), 4) if len(g) else None
     out["high_risk_precision"] = round(1 - out["false_alarms"] / out["high_risk"], 4) if out["high_risk"] else None
     return out
+
+
+def past_table(food):
+    """Classified recalls, for finding similar past cases."""
+    d = pd.DataFrame([{"nid": r["NID"], "last_updated": r["Last updated"], "title": " ".join(r["Title"].split()), "issue": r["Issue"],
+                       "category": r["Category"], "official_class": r["Recall class"].strip()} for r in food])
+    return d[d["official_class"].isin(CLASSES) & (d["last_updated"] >= TRAIN_FROM)]

@@ -71,6 +71,7 @@ def main(version, path):
     preds.to_csv("data/predictions.csv", index=False)
     pd.DataFrame([{"nid": r["NID"], "fingerprint": triage.fingerprint(r), "official_class": r["Recall class"].strip()}
                   for r in food]).to_csv("data/known_recalls.csv", index=False)
+    triage.past_table(food).to_csv("data/past_recalls.csv", index=False)
     Path("data/state.json").write_text(json.dumps({"etag": "", "file_time": "", "sha256": sha, "food_records": len(food)}, indent=2) + "\n")
     print(json.dumps(card, indent=2))
 
