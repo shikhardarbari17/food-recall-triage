@@ -4,7 +4,7 @@ The combined decision is the OFFICIAL RESULT since 2026-12-24, as an early trial
 owner. The model's own bucket stays in predictions.csv for comparison.
 
 The rule: if Claude and the model pick the same class and Claude is sure, the recall is sorted
-automatically. If they disagree, or Claude has any reservation, a person decides.
+automatically. If they disagree, Claude has any reservation, or the model is not confident enough, a person decides.
 
 Usage:
   python second_reader.py live    read new live recalls
@@ -27,6 +27,7 @@ import triage
 
 MODEL = "claude-sonnet-5-6"
 KNOWLEDGE_ENDS = "2026-11-01"      # its training data runs to October 2026, so later recalls are a fair test
+MIN_CONFIDENCE_HIGH, MIN_CONFIDENCE_NOT_HIGH = 0.45, 0.60  # chosen on the 2023-26 replay, see README
 PRICE_IN, PRICE_OUT = 2.0, 10.0    # US dollars per million tokens, checked 2026-12-24
 PROMPT_VERSION = "p2"
 MAX_READS = 60                     # hard stop on cost for one run
@@ -109,18 +110,26 @@ def bucket_for(cls):
     return triage.HIGH if cls == "Class 1" else triage.NOT_FLAGGED
 
 
-def decide(model_class, claude_class, confidence):
-    """The combined rule: same class and no reservation from Claude, otherwise a person decides."""
-    return bucket_for(claude_class) if claude_class == model_class and confidence == "sure" else triage.REVIEW
+def model_unsure(model_class, model_confidence):
+    """The model must be at least this confident, or its agreement does not count (approved 2026-12-24)."""
+    return model_confidence < (MIN_CONFIDENCE_HIGH if model_class == "Class 1" else MIN_CONFIDENCE_NOT_HIGH)
+
+
+def decide(model_class, claude_class, confidence, model_confidence):
+    """The combined rule: same class, Claude has no reservation and the model is confident enough. Otherwise a person decides."""
+    ok = claude_class == model_class and confidence == "sure" and not model_unsure(model_class, model_confidence)
+    return bucket_for(claude_class) if ok else triage.REVIEW
 
 
 def decisions(preds, reads):
     d = reads[reads["prompt_version"] == PROMPT_VERSION].merge(
-        preds[["nid", "title", "last_updated", "official_class", "predicted_class", "bucket"]], on="nid")
-    d = d.rename(columns={"predicted_class": "model_class", "bucket": "model_bucket"})
-    d["combined_bucket"] = [decide(m, c, s) for m, c, s in zip(d["model_class"], d["claude_class"], d["confidence"])]
+        preds[["nid", "title", "last_updated", "official_class", "predicted_class", "bucket", "p_class_1", "p_class_2", "p_class_3"]], on="nid")
+    d["model_confidence"] = d[["p_class_1", "p_class_2", "p_class_3"]].astype(float).max(axis=1)
+    d = d.drop(columns=["p_class_1", "p_class_2", "p_class_3"]).rename(columns={"predicted_class": "model_class", "bucket": "model_bucket"})
+    d["combined_bucket"] = [decide(*x) for x in zip(d["model_class"], d["claude_class"], d["confidence"], d["model_confidence"])]
     d["why"] = ["Both agree" if b != triage.REVIEW else "They disagree" if m != c else "Claude has a reservation"
-                for b, m, c in zip(d["combined_bucket"], d["model_class"], d["claude_class"])]
+                if s != "sure" else "The model is not confident enough"
+                for b, m, c, s in zip(d["combined_bucket"], d["model_class"], d["claude_class"], d["confidence"])]
     d["combined_outcome"] = [triage.outcome(b, o) for b, o in zip(d["combined_bucket"], d["official_class"])]
     return d
 

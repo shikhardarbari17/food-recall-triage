@@ -76,8 +76,8 @@
    "title": "Dal & Chal brand Butter Chicken Curry recalled due to undeclared peanut and mustard",
    "date": "2026-12-18",
    "url": "https://recalls-rappels.canada.ca/en/alert-recall/dal-chal-brand-butter-chicken-curry-recalled-due-undeclared-peanut-and-mustard",
-   "bucket": "High risk",
-   "why": "Both agree",
+   "bucket": "Human review",
+   "why": "The model is not confident enough",
    "model": 1,
    "model_confidence": 0.401,
    "claude": 1,
@@ -550,10 +550,10 @@
    "false_alarms": 2
   },
   "combined": {
-   "to_person": 19,
+   "to_person": 20,
    "missed_high_risk": 0,
-   "high_risk_calls": 10,
-   "false_alarms": 1
+   "high_risk_calls": 9,
+   "false_alarms": 0
   }
  }
 }

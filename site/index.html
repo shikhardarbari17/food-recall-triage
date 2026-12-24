@@ -55,11 +55,11 @@ thead th{font-weight:600;border-color:#1c2326}td:last-child,thead th:last-child{
 </div>
 <div id="proof" hidden>
   <section><h2>How each recall is sorted</h2>
-    <p>Claude reads the recall and picks a risk level. Separately, a model trained on past recalls picks one too. If they match and Claude is sure, it is sorted automatically. If not, a person decides.</p>
+    <p>Claude reads the recall and picks a risk level. Separately, a model trained on past recalls picks one too. If they match and both are confident, it is sorted automatically. If not, a person decides.</p>
     <p>We then compare the result with the risk level the government gave it.</p></section>
   <section><h2>Did adding Claude help?</h2><p id="tested"></p>
     <table><thead><tr><th>What happened</th><th>Model alone</th><th>Claude alone</th><th>Both (used here)</th></tr></thead><tbody id="scores"></tbody></table>
-    <p class="small">Most of these were tested on December 24, 2026, without showing the official answers. This is still a small test, so some of it could be luck.</p></section>
+    <p class="small">Most of these were tested on December 24, 2026, without showing the official answers. This is still a small test, so some of it could be luck. We had one false alarm, then set a minimum confidence for the model. Only new recalls can show if that works.</p></section>
   <section><h2>Practice on older recalls</h2>
     <p>This dashboard is new. Before it started, the model practised on 890 older recalls without seeing the answers. It missed 5 of the 254 high-risk ones (2%), but sent almost half of all recalls to a person. Claude was not part of that practice, because it may already know those answers.</p></section>
   <p class="small">Data from the <a href="https://recalls-rappels.canada.ca/en">Government of Canada</a>. Code on <a href="https://github.com/shikhardarbari17/food-recall-triage">GitHub</a>. Portfolio project, not food safety advice.</p>
@@ -85,7 +85,7 @@ async function load() {
   draw();
 }
 function tag(r) {
-  if (r.bucket === 'Human review') return !r.claude ? 'Not read yet' : r.model !== r.claude ? 'They disagreed' : 'Claude was unsure';
+  if (r.bucket === 'Human review') return !r.claude ? 'Not read yet' : r.model !== r.claude ? 'They disagreed' : r.sure ? 'The model was unsure' : 'Claude was unsure';
   if (!r.official) return 'Waiting for the government';
   if (r.bucket === 'High risk') return r.official === 1 ? 'Correct' : 'False alarm';
   return r.official === 1 ? 'Missed' : 'Correct';
@@ -99,8 +99,8 @@ function row(r) {
   b.dataset.id = r.id; b.setAttribute('aria-expanded', isOpen);
   const box = el('div', { className: 'row' }, b);
   if (isOpen) {
-    const why = r.bucket !== 'Human review' ? 'They match and Claude is sure, so it was sorted automatically.' : !r.claude ? 'Claude has not read it yet, so a person decides.'
-      : r.model !== r.claude ? 'They disagree, so a person decides.' : 'They match, but Claude is not sure, so a person decides.';
+    const why = r.bucket !== 'Human review' ? 'They match and both are confident, so it was sorted automatically.' : !r.claude ? 'Claude has not read it yet, so a person decides.'
+      : r.model !== r.claude ? 'They disagree, so a person decides.' : r.sure ? 'They match, but the model is not confident enough, so a person decides.' : 'They match, but Claude is not sure, so a person decides.';
     const safe = /^https:\/\/recalls-rappels\.canada\.ca\//.test(r.url) ? r.url : 'https://recalls-rappels.canada.ca/en';
     box.append(el('div', { className: 'more' },
       r.claude ? el('p', {}, el('strong', {}, 'Claude: ' + LEVEL[r.claude]), ` (${r.sure ? 'sure' : 'not sure'}). ${r.reason}`) : '',

@@ -34,16 +34,19 @@ Claude reads every new recall. It gets CFIA's class definitions, the recall text
 - **Same class, and Claude is sure:** sorted automatically.
 - **Different classes, or Claude has a reservation:** a person decides.
 - **Claude could not read it yet:** a person decides.
+- **The model is not confident enough:** a person decides. It needs 45% to agree on high risk and 60% to agree on not high risk. In the 2023 to 2026 replay (model alone), high-risk calls under 45% were right 7 of 24 times, and 51 of 173 not-high-risk calls under 60% were really high risk.
 
 Test on all 38 classified food recalls from November and December 2026, after Claude's training data ends:
 
 | | Model alone | Claude and model together |
 |---|---|---|
 | Exact class right | 25 of 38 | Claude: 31 of 38 |
-| Sent to a person | 23 | 19 |
+| Sent to a person | 23 | 20 |
 | High-risk recalls caught automatically (of 15) | 2 | 9 |
 | High-risk recalls missed | 0 | 0 |
-| False alarms | 0 | 1 |
+| False alarms | 0 | 0 (1 before the confidence limits) |
+
+**The confidence limits were added after seeing that one false alarm, so its removal is not proof that they work.** Only new recalls can show that.
 
 **This is a small sample.** Claude's lead over the model could still be luck. Every opinion is in `data/claude_reads.csv` and every combined decision in `data/decisions.csv`.
 

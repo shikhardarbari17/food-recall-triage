@@ -50,10 +50,10 @@
         "false_alarms": 2
       },
       "combined": {
-        "to_person": 18,
+        "to_person": 19,
         "missed_high_risk": 0,
-        "high_risk_calls": 9,
-        "false_alarms": 1
+        "high_risk_calls": 8,
+        "false_alarms": 0
       },
       "cost_usd": 0.1619
     },
@@ -77,10 +77,10 @@
         "false_alarms": 2
       },
       "combined": {
-        "to_person": 19,
+        "to_person": 20,
         "missed_high_risk": 0,
-        "high_risk_calls": 10,
-        "false_alarms": 1
+        "high_risk_calls": 9,
+        "false_alarms": 0
       },
       "cost_usd": 0.1699
     }

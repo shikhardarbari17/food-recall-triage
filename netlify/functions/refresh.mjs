@@ -1,11 +1,11 @@
 // Starts the daily check on GitHub (POST) or says how the latest one is going (GET).
-// The GitHub key stays on the server, in the GITHUB_TOKEN setting.
+// The GitHub key stays on the server, in the RECALLS_GITHUB_KEY setting.
 const API = 'https://api.github.com/repos/shikhardarbari17/food-recall-triage/actions/workflows/daily.yml';
 const WAIT_MINUTES = 10;
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 export default async (req) => {
-  const token = process.env.GITHUB_TOKEN;
+  const token = process.env.RECALLS_GITHUB_KEY;
   if (!token) return reply({ state: 'not_connected' }, 503);
   const headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'food-recall-triage' };
   try {

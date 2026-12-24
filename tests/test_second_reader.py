@@ -72,11 +72,11 @@ def test_failure_saves_nothing_wrong(tmp_path):
 
 
 def test_combined_rule():
-    assert sr.decide("Class 1", "Class 1", "sure") == "High risk"
-    assert sr.decide("Class 2", "Class 2", "sure") == "Not flagged"
-    assert sr.decide("Class 1", "Class 1", "not sure") == "Human review"
-    assert sr.decide("Class 2", "Class 1", "sure") == "Human review"
-    assert sr.decide("Class 2", "Class 3", "sure") == "Human review"
+    assert sr.decide("Class 1", "Class 1", "sure", 0.9) == "High risk"
+    assert sr.decide("Class 2", "Class 2", "sure", 0.9) == "Not flagged"
+    assert sr.decide("Class 1", "Class 1", "not sure", 0.9) == "Human review"
+    assert sr.decide("Class 2", "Class 1", "sure", 0.9) == "Human review"
+    assert sr.decide("Class 2", "Class 3", "sure", 0.9) == "Human review"
 
 
 def test_claude_is_not_shown_the_models_opinion():
@@ -92,3 +92,10 @@ def test_unread_live_recall_goes_to_a_person(tmp_path):
     assert sr.main("live", Fake(fail=True), root) == 1
     d = sr.read_csv(root / "data/decisions.csv")
     assert len(d) > 0 and set(d["combined_bucket"]) == {"Human review"} and set(d["why"]) == {"Claude has not read it yet"}
+
+
+def test_model_must_be_confident_enough_to_agree():
+    assert sr.decide("Class 1", "Class 1", "sure", 0.44) == "Human review"
+    assert sr.decide("Class 1", "Class 1", "sure", 0.45) == "High risk"
+    assert sr.decide("Class 3", "Class 3", "sure", 0.59) == "Human review"
+    assert sr.decide("Class 3", "Class 3", "sure", 0.60) == "Not flagged"
