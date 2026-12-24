@@ -163,11 +163,11 @@ def main(kind, client=None, root="."):
     preds, past, reads = read_csv(root / "data/predictions.csv"), read_csv(root / "data/past_recalls.csv"), read_csv(root / READS, COLS)
     todo = choose(preds, reads, kind)
     failed = 0
+    if len(todo) and client is None and not os.environ.get("ANTHROPIC_API_KEY"):
+        print("CLAUDE SKIPPED: no ANTHROPIC_API_KEY secret found")
+        failed, todo = 1, todo.head(0)  # the unread recalls still go to a person below
     if len(todo):
         if client is None:
-            if not os.environ.get("ANTHROPIC_API_KEY"):
-                print("CLAUDE SKIPPED: no ANTHROPIC_API_KEY secret found")
-                return 1
             import anthropic
             client = anthropic.Anthropic(max_retries=3, timeout=120)
         rows = []

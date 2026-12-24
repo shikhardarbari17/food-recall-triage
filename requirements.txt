@@ -5,3 +5,4 @@ pandas==3.0.5
 joblib==1.6.0
 anthropic==2.25.0
 pytest
+xlsxwriter==3.2.9

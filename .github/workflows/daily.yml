@@ -46,6 +46,8 @@ jobs:
           python second_reader.py live | tee claude.txt
           if [ "$CLAUDE_TEST" = "true" ]; then python second_reader.py test | tee -a claude.txt; fi
           { echo '```'; cat claude.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare the website data and Excel file
+        run: python build_site_data.py
       - name: Save the results
         run: |
           git config user.name "github-actions[bot]"

@@ -69,3 +69,7 @@ Test on all 38 classified food recalls from November and December 2026, after Cl
 | `data/run_log.csv`, `data/events.csv` | Every run, and every change to a known recall |
 
 Contains information licensed under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada). Source: [Recalls and Safety Alerts dataset](https://open.canada.ca/data/en/dataset/d38de914-c94c-429b-8ab1-8776c31643e3).
+
+## The website
+
+`site/index.html` is the dashboard. `build_site_data.py` prepares `data/site.json` and the Excel file after every check. Two small server functions in `netlify/functions` start a check (Refresh button) and hand over the newest results. The GitHub key they need is a private setting on the host and is never in the code.
