@@ -1,0 +1,23 @@
+name: Download test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - download_feed.py
+      - .github/workflows/download-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and check the government file
+        run: |
+          set -o pipefail
+          python3 download_feed.py | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
