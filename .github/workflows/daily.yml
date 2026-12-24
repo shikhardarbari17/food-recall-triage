@@ -1,0 +1,39 @@
+name: Daily recall check
+
+on:
+  schedule:
+    - cron: "37 10 * * *"   # 5:37 am Toronto in winter, 6:37 am in summer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-recall-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Test the pipeline
+        run: python -m pytest -q
+      - name: Check the government file and score new recalls
+        run: |
+          set -o pipefail
+          python run_daily.py | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Daily check $(date -u +%F)"
+          git push

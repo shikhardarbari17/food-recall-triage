@@ -1,64 +1,58 @@
-"""Download the Government of Canada recalls file and check it is safe to use.
-
-Fails loudly if the file is missing, too small, or its layout has changed.
-Uses only the Python standard library.
-"""
+"""Download the Government of Canada recalls file and check it is safe to use."""
 import hashlib
 import json
-import sys
 import time
+import urllib.error
 import urllib.request
 
 URL = "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.json"
 FIELDS = {"NID", "Title", "URL", "Organization", "Product", "Issue", "What you should do",
           "Category", "Recall class", "Last updated", "Archived"}
-CLASSES = {"Class 1", "Class 2", "Class 3"}
 MIN_RECORDS = 30000  # the file held 34,578 records on 2026-12-23
 
 
-def download(tries=3):
+class FeedProblem(Exception):
+    """The file is not safe to use. The run stops and the last good results stay in place."""
+
+
+def download(old_etag="", tries=3):
+    """Return (raw bytes, info). Raw is None when the government file has not changed."""
     for n in range(1, tries + 1):
         try:
-            req = urllib.request.Request(URL, headers={"User-Agent": "food-recall-triage (public portfolio project)"})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return r.read(), dict(r.headers)
+            headers = {"User-Agent": "food-recall-triage (public portfolio project)"}
+            if old_etag:
+                headers["If-None-Match"] = old_etag
+            with urllib.request.urlopen(urllib.request.Request(URL, headers=headers), timeout=90) as r:
+                info = {"etag": r.headers.get("ETag") or "", "file_time": r.headers.get("Last-Modified") or ""}
+                if old_etag and info["etag"] == old_etag:
+                    return None, info
+                return r.read(), info
+        except urllib.error.HTTPError as e:
+            if e.code == 304:
+                return None, {"etag": old_etag, "file_time": e.headers.get("Last-Modified") or ""}
+            error = e
         except Exception as e:
-            print(f"Try {n} of {tries} failed: {type(e).__name__}: {e}")
-            if n == tries:
-                raise
+            error = e
+        print(f"Try {n} of {tries} failed: {type(error).__name__}: {error}")
+        if n < tries:
             time.sleep(10 * n)
+    raise FeedProblem(f"could not download the file after {tries} tries")
 
 
-def main():
-    start = time.time()
-    raw, headers = download()
-    seconds = time.time() - start
-    data = json.loads(raw)
-    problems = []
-    if len(data) < MIN_RECORDS:
-        problems.append(f"only {len(data)} records, expected at least {MIN_RECORDS}")
+def check(raw):
+    """Return (food records, SHA-256), or raise FeedProblem."""
+    try:
+        data = json.loads(raw)
+    except ValueError as e:
+        raise FeedProblem(f"the file is not valid JSON: {e}")
+    if not isinstance(data, list) or len(data) < MIN_RECORDS:
+        raise FeedProblem(f"expected at least {MIN_RECORDS} records, found {len(data)}")
     odd = [r.get("NID") for r in data if set(r) != FIELDS]
     if odd:
-        problems.append(f"{len(odd)} records have different fields, for example {odd[:3]}")
-    if len({r.get("NID") for r in data}) != len(data):
-        problems.append("record IDs are not unique")
-    food = [r for r in data if r.get("Organization") == "CFIA"]
-    clean = [r for r in food if r.get("Recall class") in CLASSES]
+        raise FeedProblem(f"{len(odd)} records have different fields, for example {odd[:3]}")
+    if len({r["NID"] for r in data}) != len(data):
+        raise FeedProblem("record IDs are not unique")
+    food = [{k: ("" if v is None else str(v)) for k, v in r.items()} for r in data if r["Organization"] == "CFIA"]
     if not food:
-        problems.append("no food (CFIA) records")
-    h = {k.lower(): v for k, v in headers.items()}
-    print(f"Downloaded {len(raw):,} bytes in {seconds:.1f} seconds")
-    print("Government file time:", h.get("last-modified"))
-    print("ETag:", h.get("etag"))
-    print("SHA-256:", hashlib.sha256(raw).hexdigest())
-    print(f"All records: {len(data):,}")
-    print(f"Food records: {len(food):,}, with a clean official class: {len(clean):,}")
-    print("Newest food record:", max((r["Last updated"] or "") for r in food) if food else "none")
-    if problems:
-        print("FAILED CHECKS:", *problems, sep="\n- ")
-        sys.exit(1)
-    print("ALL CHECKS PASSED")
-
-
-if __name__ == "__main__":
-    main()
+        raise FeedProblem("no food (CFIA) records")
+    return food, hashlib.sha256(raw).hexdigest()

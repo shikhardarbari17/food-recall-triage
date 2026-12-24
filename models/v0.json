@@ -1,0 +1,29 @@
+{
+  "version": "v0",
+  "built_at": "2026-12-24T08:08:52Z",
+  "status": "current",
+  "method": "logistic regression on title, product, issue, category",
+  "trained_on": 2238,
+  "trained_from": "2018-01-03",
+  "trained_to": "2026-12-18",
+  "cut_low": 0.04,
+  "cut_high": 0.74,
+  "snapshot_sha256": "ec273a7da2e7418a90033751dc1a108abf1b841fcbf711128126a98b35dc4a73",
+  "scikit_learn": "1.9.1",
+  "replay": {
+    "scored": 890,
+    "graded": 890,
+    "waiting_for_class": 0,
+    "class_1": 254,
+    "not_flagged": 345,
+    "human_review": 428,
+    "high_risk": 117,
+    "missed_high_risk": 5,
+    "false_alarms": 16,
+    "class_1_sent_to_review": 148,
+    "exact_class_right": 609,
+    "missed_rate": 0.0197,
+    "review_share": 0.4809,
+    "high_risk_precision": 0.8632
+  }
+}
