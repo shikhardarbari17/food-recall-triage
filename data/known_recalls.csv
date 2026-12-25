@@ -1,4 +1,7 @@
 nid,fingerprint,official_class
+83051,addd791916ad9bb6,Class 1
+83183,db30d74ee9627ff8,Class 1
+83184,92e727c4cc6a14f3,Class 1
 83164,a073d86d91704b7c,Class 2
 83160,2c3bbe2fb6da2304,Class 1
 83125,3bcc63a08f3376fa,Class 2
@@ -12,7 +15,6 @@ nid,fingerprint,official_class
 83099,7862eff9a7dbadca,Class 2
 83108,2e89c472c4bbc3e8,Class 1
 83022,43503e717f69c5d0,Class 2
-83051,addd791916ad9bb6,Class 1
 83096,bc5e68e37fb22e6b,Class 3
 83097,cb1327c93cb36e73,Class 3
 83080,c5da7a00ba2bf91f,Class 2

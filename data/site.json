@@ -1,6 +1,34 @@
 {
- "checked_at": "2026-12-24T17:25:33Z",
+ "checked_at": "2026-12-25T17:21:49Z",
  "recalls": [
+  {
+   "id": "83184",
+   "title": "Terra Coffee brand Marshmallow Bliss Hot Chocolate recalled due to undeclared soy",
+   "date": "2026-12-24",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/terra-coffee-brand-marshmallow-bliss-hot-chocolate-recalled-due-undeclared-soy",
+   "bucket": "Not flagged",
+   "why": "Both agree",
+   "model": 2,
+   "model_confidence": 0.621,
+   "claude": 2,
+   "sure": true,
+   "reason": "The deciding factor is an undeclared soy allergen, which CFIA has consistently rated Class 2 in the similar past recalls, as soy reactions are usually less severe than those to major triggers like peanut or milk. Nothing about this hot chocolate mix suggests an unusually high risk.",
+   "official": 1
+  },
+  {
+   "id": "83183",
+   "title": "Motley Que brand Maple Fixx BBQ Rub and Heavy Hands Hank brand Sweet Rub BBQ Rub recalled due to undeclared wheat",
+   "date": "2026-12-24",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/motley-que-brand-maple-fixx-bbq-rub-and-heavy-hands-hank-brand-sweet-rub-bbq-rub",
+   "bucket": "Human review",
+   "why": "They disagree",
+   "model": 3,
+   "model_confidence": 0.412,
+   "claude": 2,
+   "sure": false,
+   "reason": "Undeclared wheat is usually treated as a moderate risk (Class 2), but similar BBQ rub recalls were rated Class 3, likely because a rub contributes little allergen per serving, so the evidence points two ways.",
+   "official": 1
+  },
   {
    "id": "83164",
    "title": "Handi Meateor of Flavours brand Chicken Peshawari Chapli Kebab recalled due to undeclared sesame",
@@ -535,23 +563,23 @@
   }
  ],
  "proof": {
-  "graded": 38,
-  "class_1": 15,
+  "graded": 40,
+  "class_1": 17,
   "model_alone": {
-   "to_person": 23,
+   "to_person": 25,
    "missed_high_risk": 0,
    "high_risk_calls": 2,
    "false_alarms": 0
   },
   "claude_alone": {
-   "to_person": 12,
-   "missed_high_risk": 0,
+   "to_person": 13,
+   "missed_high_risk": 1,
    "high_risk_calls": 14,
    "false_alarms": 2
   },
   "combined": {
-   "to_person": 20,
-   "missed_high_risk": 0,
+   "to_person": 21,
+   "missed_high_risk": 1,
    "high_risk_calls": 9,
    "false_alarms": 0
   }

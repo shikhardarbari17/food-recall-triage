@@ -1,4 +1,9 @@
 nid,last_updated,title,issue,category,official_class
+83051,2026-12-24,"Le Fromage au Village brand, FreshFun Fantastic brand, and Fromagerie Taïga brand cheese products recalled due to Listeria monocytogenes",Listeria,Dairy,Class 1
+83183,2026-12-24,Motley Que brand Maple Fixx BBQ Rub and Heavy Hands Hank brand Sweet Rub BBQ Rub recalled due to undeclared wheat,Wheat,Condiments,Class 1
+83184,2026-12-24,Terra Coffee brand Marshmallow Bliss Hot Chocolate recalled due to undeclared soy,Soy,Non-alcoholic,Class 1
+83164,2026-12-23,Handi Meateor of Flavours brand Chicken Peshawari Chapli Kebab recalled due to undeclared sesame,Sesame seeds,Meat and poultry,Class 2
+83160,2026-12-22,Mokryeon brand Fishcake Hotpot recalled due to undeclared egg,Egg,Frozen,Class 1
 83125,2026-12-18,Dal & Chal brand Butter Chicken Curry recalled due to undeclared peanut and mustard,Peanut - Mustard,Multiple food items,Class 2
 83132,2026-12-18,Hanes Hummus brand Hot Date Hummus recalled due to undeclared peanut,Peanut,Condiments,Class 1
 83133,2026-12-18,XQ brand Spicy Chili Sauce recalled due to undeclared sesame,Sesame seeds,Condiments,Class 1
@@ -10,7 +15,6 @@ nid,last_updated,title,issue,category,official_class
 83099,2026-12-11,"Coalho Cheese - Cut, No Skewers and Dadinho Coalho Cheese recalled due to Staphylococcus aureus",Staphylococcus aureus,Dairy,Class 2
 83108,2026-12-11,Paras brand Wheat Free Flour recalled due to undeclared wheat,Gluten - Wheat,Grain products,Class 1
 83022,2026-12-10,Cold Grind brand Organic Turmeric Powder recalled due to non-permitted colour,Chemical,Herbs and spices,Class 2
-83051,2026-12-10,"Le Fromage au Village brand, FreshFun Fantastic brand, and Fromagerie Taïga brand cheese products recalled due to Listeria monocytogenes",Listeria,Dairy,Class 1
 83096,2026-12-10,“Chicken Bnls Sknls Thigh CP” (fresh) recalled due to spoilage,Non harmful (quality or spoilage),Meat and poultry,Class 3
 83097,2026-12-10,Quoriom+ brand Probiotics Honey Herb recalled due to yeast and mold,Non harmful (quality or spoilage),Other,Class 3
 83080,2026-12-09,Various brands of walnuts recalled due to shell fragments,Extraneous Material,"Nuts, grains, and seeds",Class 2
