@@ -1,0 +1,88 @@
+{
+  "mode": "official since 2026-12-24 (early trial)",
+  "model": "claude-sonnet-5-6",
+  "prompt_version": "p2",
+  "results": {
+    "live": {
+      "graded": 4,
+      "class_1": 3,
+      "model_exact_right": 2,
+      "claude_exact_right": 1,
+      "claude_sure": 2,
+      "claude_sure_and_right": 1,
+      "model_alone": {
+        "to_person": 4,
+        "missed_high_risk": 0,
+        "high_risk_calls": 0,
+        "false_alarms": 0
+      },
+      "claude_alone": {
+        "to_person": 2,
+        "missed_high_risk": 1,
+        "high_risk_calls": 1,
+        "false_alarms": 0
+      },
+      "combined": {
+        "to_person": 2,
+        "missed_high_risk": 1,
+        "high_risk_calls": 1,
+        "false_alarms": 0
+      },
+      "cost_usd": 0.0161
+    },
+    "test": {
+      "graded": 36,
+      "class_1": 14,
+      "model_exact_right": 23,
+      "claude_exact_right": 30,
+      "claude_sure": 25,
+      "claude_sure_and_right": 22,
+      "model_alone": {
+        "to_person": 21,
+        "missed_high_risk": 0,
+        "high_risk_calls": 2,
+        "false_alarms": 0
+      },
+      "claude_alone": {
+        "to_person": 11,
+        "missed_high_risk": 0,
+        "high_risk_calls": 13,
+        "false_alarms": 2
+      },
+      "combined": {
+        "to_person": 19,
+        "missed_high_risk": 0,
+        "high_risk_calls": 8,
+        "false_alarms": 0
+      },
+      "cost_usd": 0.1619
+    },
+    "all": {
+      "graded": 40,
+      "class_1": 17,
+      "model_exact_right": 25,
+      "claude_exact_right": 31,
+      "claude_sure": 27,
+      "claude_sure_and_right": 23,
+      "model_alone": {
+        "to_person": 25,
+        "missed_high_risk": 0,
+        "high_risk_calls": 2,
+        "false_alarms": 0
+      },
+      "claude_alone": {
+        "to_person": 13,
+        "missed_high_risk": 1,
+        "high_risk_calls": 14,
+        "false_alarms": 2
+      },
+      "combined": {
+        "to_person": 21,
+        "missed_high_risk": 1,
+        "high_risk_calls": 9,
+        "false_alarms": 0
+      },
+      "cost_usd": 0.1781
+    }
+  }
+}

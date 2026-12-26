@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+SAMPLE = ROOT / "tests/sample"
 sys.path.insert(0, str(ROOT))
 import run_daily  # noqa: E402
 import triage  # noqa: E402
@@ -31,7 +32,7 @@ BASE = [recall("1", "Test cheese recalled due to Listeria monocytogenes", "Liste
 
 def start():
     known = pd.DataFrame([{"nid": r["NID"], "fingerprint": triage.fingerprint(r), "official_class": r["Recall class"]} for r in BASE])
-    preds, *_ = run_daily.compare(BASE, known.iloc[0:0], pd.DataFrame(columns=pd.read_csv(ROOT / "data/predictions.csv", nrows=0).columns), MODEL, CARD, NOW)
+    preds, *_ = run_daily.compare(BASE, known.iloc[0:0], pd.DataFrame(columns=pd.read_csv(SAMPLE / "data/predictions.csv", nrows=0).columns), MODEL, CARD, NOW)
     return known, preds
 
 
@@ -112,9 +113,9 @@ def test_changed_layout_is_refused():
 
 def test_failed_download_saves_nothing(tmp_path, monkeypatch):
     for d in ("data", "models"):
-        shutil.copytree(ROOT / d, tmp_path / d)
+        shutil.copytree((SAMPLE if d == "data" else ROOT) / d, tmp_path / d)
     before = {f.name: f.read_bytes() for f in (tmp_path / "data").iterdir()}
-    monkeypatch.setattr(run_daily, "download", lambda etag: (b"broken", {"etag": "x", "file_time": ""}))
+    monkeypatch.setattr(run_daily, "download", lambda *a: (b"broken", {"etag": "x", "file_time": ""}))
     with pytest.raises(FeedProblem):
         run_daily.main(tmp_path)
     assert before == {f.name: f.read_bytes() for f in (tmp_path / "data").iterdir()}
@@ -122,9 +123,9 @@ def test_failed_download_saves_nothing(tmp_path, monkeypatch):
 
 def test_unchanged_file_is_logged_and_scores_nothing(tmp_path, monkeypatch):
     for d in ("data", "models"):
-        shutil.copytree(ROOT / d, tmp_path / d)
+        shutil.copytree((SAMPLE if d == "data" else ROOT) / d, tmp_path / d)
     before = (tmp_path / "data/predictions.csv").read_bytes()
-    monkeypatch.setattr(run_daily, "download", lambda etag: (None, {"etag": "x", "file_time": "t"}))
+    monkeypatch.setattr(run_daily, "download", lambda *a: (None, {"etag": "x", "file_time": "t"}))
     run_daily.main(tmp_path)
     assert (tmp_path / "data/predictions.csv").read_bytes() == before
     assert pd.read_csv(tmp_path / "data/run_log.csv").iloc[-1]["result"] == "Nothing new"
@@ -133,12 +134,59 @@ def test_unchanged_file_is_logged_and_scores_nothing(tmp_path, monkeypatch):
 def test_outdated_copy_is_ignored(tmp_path, monkeypatch):
     """Seen for real on 2026-12-24: the server returned the previous day's file after the new one."""
     for d in ("data", "models"):
-        shutil.copytree(ROOT / d, tmp_path / d)
+        shutil.copytree((SAMPLE if d == "data" else ROOT) / d, tmp_path / d)
     state = json.loads((tmp_path / "data/state.json").read_text())
     state["file_time"] = "Thu, 24 Dec 2026 02:21:27 GMT"
     (tmp_path / "data/state.json").write_text(json.dumps(state))
     before = {n: (tmp_path / "data" / n).read_bytes() for n in ("predictions.csv", "known_recalls.csv", "state.json")}
-    monkeypatch.setattr(run_daily, "download", lambda etag: (b"old copy", {"etag": "old", "file_time": "Wed, 23 Dec 2026 02:27:09 GMT"}))
+    monkeypatch.setattr(run_daily, "download", lambda *a: (b"old copy", {"etag": "old", "file_time": "Wed, 23 Dec 2026 02:27:09 GMT"}))
     run_daily.main(tmp_path)
     assert before == {n: (tmp_path / "data" / n).read_bytes() for n in before}
     assert pd.read_csv(tmp_path / "data/run_log.csv").iloc[-1]["result"] == "Outdated copy ignored"
+
+
+def test_date_change_is_logged_and_does_not_rescore():
+    """Seen for real: recall 83051 was updated on 2026-12-24 and nothing was logged."""
+    known, p = start()
+    known["last_updated"] = [r["Last updated"] for r in BASE]
+    food = copy.deepcopy(BASE)
+    food[0]["Last updated"] = "2027-01-09"
+    p2, k2, events, *_ = go(food, known, p)
+    assert events[0][2:] == (run_daily.DATE_CHANGED, "2027-01-01", "2027-01-09") and p2.equals(p)
+    assert k2.loc[0, "last_updated"] == "2027-01-09"
+
+
+def test_every_request_has_a_unique_address_and_an_old_copy_is_asked_again(monkeypatch):
+    import download_feed as df
+    seen, copies = [], ["Wed, 23 Dec 2026 02:27:09 GMT", "Fri, 25 Dec 2026 02:12:27 GMT"]
+
+    class Reply:
+        def __init__(self, t): self.headers = {"ETag": t, "Last-Modified": t}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b"file"
+
+    def fake(req, timeout):
+        seen.append(req.full_url)
+        return Reply(copies[len(seen) - 1])
+
+    monkeypatch.setattr(df.urllib.request, "urlopen", fake)
+    raw, info = df.download("x", "Thu, 24 Dec 2026 02:21:27 GMT")
+    assert info["file_time"] == copies[1] and len(set(seen)) == 2 and all("?t=" in u for u in seen)
+
+
+def test_new_model_version_never_touches_live_files(tmp_path, monkeypatch):
+    import build_version as bv
+    for d in ("data", "models"):
+        shutil.copytree((SAMPLE if d == "data" else ROOT) / d, tmp_path / d)
+    before = {f: f.read_bytes() for f in tmp_path.rglob("*") if f.is_file()}
+    monkeypatch.chdir(tmp_path)
+    many = [recall(str(i), f"Food {i} recalled due to undeclared {a}", a, c) for i in range(60) for a, c in (("Milk", "Class 1"), ("Soy", "Class 2"), ("Mould", "Class 3"))]
+    for i, r in enumerate(many):
+        r["NID"], r["Last updated"] = str(i), f"{2020 + i % 7}-0{1 + i % 9}-15"
+    monkeypatch.setattr(bv, "check", lambda raw: (many, "sha"))
+    (tmp_path / "f.json").write_text("x")
+    bv.main("v9", "f.json")
+    assert all(f.read_bytes() == b for f, b in before.items()) and (tmp_path / "data/replays/v9.csv").exists()
+    with pytest.raises(SystemExit):
+        bv.main("v0", "f.json")

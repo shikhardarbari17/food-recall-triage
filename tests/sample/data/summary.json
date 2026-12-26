@@ -1,0 +1,38 @@
+{
+  "last_checked": "2026-12-25T17:21:49Z",
+  "last_result": "Updated",
+  "government_file_time": "Fri, 25 Dec 2026 02:12:27 GMT",
+  "model_version": "v0",
+  "replay": {
+    "scored": 890,
+    "graded": 890,
+    "waiting_for_class": 0,
+    "class_1": 254,
+    "not_flagged": 345,
+    "human_review": 428,
+    "high_risk": 117,
+    "missed_high_risk": 5,
+    "false_alarms": 16,
+    "class_1_sent_to_review": 148,
+    "exact_class_right": 609,
+    "missed_rate": 0.0197,
+    "review_share": 0.4809,
+    "high_risk_precision": 0.8632
+  },
+  "live": {
+    "scored": 4,
+    "graded": 4,
+    "waiting_for_class": 0,
+    "class_1": 3,
+    "not_flagged": 0,
+    "human_review": 4,
+    "high_risk": 0,
+    "missed_high_risk": 0,
+    "false_alarms": 0,
+    "class_1_sent_to_review": 3,
+    "exact_class_right": 2,
+    "missed_rate": 0.0,
+    "review_share": 1.0,
+    "high_risk_precision": null
+  }
+}

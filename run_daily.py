@@ -3,14 +3,13 @@
 - No change in the file, or an outdated copy of it: log the check and stop.
 - New recall: score it once with the current model. That prediction is locked.
 - Official class added or changed: regrade the locked prediction and log the change.
-- Wording edited: log it. The prediction stays.
+- Wording or date edited: log it. The prediction stays.
 Nothing is saved unless the whole run succeeds.
 """
 import json
 import os
 import sys
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import joblib
@@ -18,11 +17,13 @@ import pandas as pd
 
 import triage
 from build_version import prediction
-from download_feed import FeedProblem, check, download
+from download_feed import FeedProblem, check, download, older
 
 MAX_NEW = 100  # a normal day brings 0 to 5, so more than this means something is wrong
+DATE_CHANGED = "government updated the recall"
 EVENT_COLS = ["time", "nid", "event", "before", "after"]
-LOG_COLS = ["time", "trigger", "result", "file_time", "food_records", "new_recalls", "class_changes", "text_edits", "removed"]
+LOG_COLS = ["time", "trigger", "result", "file_time", "food_records", "new_recalls", "class_changes", "text_edits", "removed",
+            "date_changes", "run_id"]
 
 
 def read(path, cols=None):
@@ -33,9 +34,7 @@ def read(path, cols=None):
 
 def is_older(new_time, last_time):
     """The government's servers sometimes hand out yesterday's copy after today's. Never go backwards."""
-    if not new_time or not last_time:
-        return False
-    return parsedate_to_datetime(new_time) < parsedate_to_datetime(last_time)
+    return older(new_time, last_time)
 
 
 def compare(food, known, preds, model, card, now):
@@ -60,6 +59,8 @@ def compare(food, known, preds, model, card, now):
         if triage.fingerprint(r) != was["fingerprint"]:
             events.append((now, r["NID"], "wording edited", was["fingerprint"], triage.fingerprint(r)))
             edits += 1
+        if was.get("last_updated") and r["Last updated"] != was["last_updated"]:
+            events.append((now, r["NID"], DATE_CHANGED, was["last_updated"], r["Last updated"]))
     events += [(now, n, "removed from file", old[n]["official_class"], "") for n in removed]
     preds = preds.copy()
     for n, cls in classes.items():
@@ -72,9 +73,9 @@ def compare(food, known, preds, model, card, now):
         preds = pd.concat([preds, pd.DataFrame(rows).astype(str)], ignore_index=True)
     # Removed recalls stay known, so one that comes back is not scored twice.
     keep = known[known["nid"].isin(removed)]
-    table = pd.DataFrame([{"nid": r["NID"], "fingerprint": triage.fingerprint(r), "official_class": r["Recall class"].strip()}
-                          for r in food])
-    return preds, pd.concat([table, keep], ignore_index=True), events, new, classes, edits, removed
+    table = pd.DataFrame([{"nid": r["NID"], "fingerprint": triage.fingerprint(r), "official_class": r["Recall class"].strip(),
+                           "last_updated": r["Last updated"]} for r in food])
+    return preds, pd.concat([table, keep], ignore_index=True).fillna(""), events, new, classes, edits, removed
 
 
 def main(root="."):
@@ -84,8 +85,9 @@ def main(root="."):
     version = (root / "models/current.txt").read_text().strip()
     card = json.loads((root / f"models/{version}.json").read_text())
     log = {"time": now, "trigger": os.environ.get("GITHUB_EVENT_NAME", "local"), "new_recalls": 0, "class_changes": 0,
-           "text_edits": 0, "removed": 0, "food_records": state["food_records"]}
-    raw, info = download(state["etag"])
+           "text_edits": 0, "removed": 0, "date_changes": 0, "food_records": state["food_records"],
+           "run_id": os.environ.get("GITHUB_RUN_ID", "")}
+    raw, info = download(state["etag"], state["file_time"])
     preds = read(root / "data/predictions.csv")
     if raw is None:
         log.update(result="Nothing new", file_time=info["file_time"] or state["file_time"])
@@ -97,7 +99,8 @@ def main(root="."):
         model = joblib.load(root / f"models/{version}.joblib")
         preds, known, events, new, classes, edits, removed = compare(food, known, preds, model, card, now)
         log.update(result="Updated" if new or events else "Nothing new for food", file_time=info["file_time"],
-                   food_records=len(food), new_recalls=len(new), class_changes=len(classes), text_edits=edits, removed=len(removed))
+                   food_records=len(food), new_recalls=len(new), class_changes=len(classes), text_edits=edits, removed=len(removed),
+                   date_changes=sum(e[2] == DATE_CHANGED for e in events))
         if events:
             old = read(root / "data/events.csv", EVENT_COLS)
             pd.concat([old, pd.DataFrame(events, columns=EVENT_COLS)]).to_csv(root / "data/events.csv", index=False)

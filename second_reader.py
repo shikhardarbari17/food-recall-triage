@@ -12,7 +12,8 @@ Usage:
 
 Claude sees CFIA's class definitions, the recall's text and similar past recalls with their official
 classes. It never sees this recall's official class, "What you should do", or the model's opinion.
-Each recall is read once per prompt version, and that opinion is locked.
+Each recall is read once per prompt version, and that opinion is locked. So is the decision: it is written once in
+data/decision_log.csv (see record.py). data/decisions.csv is that record plus the official class as it stands today.
 """
 import json
 import os
@@ -23,6 +24,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+import record
 import triage
 
 MODEL = "claude-sonnet-5-6"
@@ -30,6 +32,7 @@ KNOWLEDGE_ENDS = "2026-11-01"      # its training data runs to October 2026, so 
 MIN_CONFIDENCE_HIGH, MIN_CONFIDENCE_NOT_HIGH = 0.45, 0.60  # chosen on the 2023-26 replay, see README
 PRICE_IN, PRICE_OUT = 2.0, 10.0    # US dollars per million tokens, checked 2026-12-24
 PROMPT_VERSION = "p2"
+RULE_VERSION = "r2"                # r1: same class and Claude sure. r2: plus the confidence limits above. Change it with the rule.
 MAX_READS = 60                     # hard stop on cost for one run
 SIMILAR = 6
 
@@ -100,7 +103,8 @@ def ask(client, recall, cases):
 
 
 def choose(preds, reads, kind):
-    done = set(reads.loc[reads["prompt_version"] == PROMPT_VERSION, "nid"])
+    """Live: never read before, by any prompt. A new prompt is only for new recalls. Test: not read by this prompt."""
+    done = set(reads["nid"] if kind == "live" else reads.loc[reads["prompt_version"] == PROMPT_VERSION, "nid"])
     p = preds[~preds["nid"].isin(done)]
     p = p[p["source"] == "live"] if kind == "live" else p[(p["source"] == "replay") & (p["last_updated"] >= KNOWLEDGE_ENDS)]
     return p.head(MAX_READS)
@@ -122,6 +126,7 @@ def decide(model_class, claude_class, confidence, model_confidence):
 
 
 def decisions(preds, reads):
+    """WHAT IF: today's rule and prompt applied to every recall this prompt has read. Never the official record."""
     d = reads[reads["prompt_version"] == PROMPT_VERSION].merge(
         preds[["nid", "title", "last_updated", "official_class", "predicted_class", "bucket", "p_class_1", "p_class_2", "p_class_3"]], on="nid")
     d["model_confidence"] = d[["p_class_1", "p_class_2", "p_class_3"]].astype(float).max(axis=1)
@@ -134,14 +139,34 @@ def decisions(preds, reads):
     return d
 
 
-def waiting(preds, reads):
-    """Live recalls Claude has not read yet, for example after an outage. A person decides those."""
-    done = set(reads.loc[reads["prompt_version"] == PROMPT_VERSION, "nid"])
-    w = preds[(preds["source"] == "live") & ~preds["nid"].isin(done)]
-    w = w[["nid", "title", "last_updated", "official_class", "predicted_class", "bucket"]].rename(
-        columns={"predicted_class": "model_class", "bucket": "model_bucket"})
-    return w.assign(kind="live", combined_bucket=triage.REVIEW, why="Claude has not read it yet",
-                    combined_outcome=[triage.outcome(triage.REVIEW, o) for o in w["official_class"]])
+def to_lock(preds, reads, log):
+    """Decisions for recalls that have none yet. Live recalls Claude could not read go to a person."""
+    when, where = record.stamp()
+    todo = preds[~preds["nid"].isin(set(log["nid"]))]
+    ready = decisions(todo, reads).set_index("nid").to_dict("index")
+    rows = []
+    for p in todo.to_dict("records"):
+        d = ready.get(p["nid"])
+        if d is None and p["source"] != "live":
+            continue
+        kind = "live" if p["source"] == "live" else "test"
+        rows.append({"nid": p["nid"], "kind": kind, "how": record.how(kind), "decided_at": when, "rule_version": RULE_VERSION,
+                     "model_version": p["model_version"], "prompt_version": PROMPT_VERSION if d else "", "claude_model": d["model"] if d else "",
+                     "model_class": p["predicted_class"], "model_confidence": max(float(p[f"p_class_{i}"]) for i in (1, 2, 3)),
+                     "p_class_1": p["p_class_1"], "claude_class": d["claude_class"] if d else "", "claude_confidence": d["confidence"] if d else "",
+                     "bucket": d["combined_bucket"] if d else triage.REVIEW, "why": d["why"] if d else "Claude has not read it yet",
+                     "official_class_then": p["official_class"], "saved_from": where})
+    return rows
+
+
+def official(preds, reads, log):
+    """The locked decisions, with the official class as it stands today and the grade."""
+    d = log.drop(columns="p_class_1").merge(preds[["nid", "title", "last_updated", "official_class", "bucket"]].rename(columns={"bucket": "model_bucket"}), on="nid", validate="one_to_one")
+    d = d.merge(reads[["nid", "prompt_version", "read_at", "reason", "similar_nids", "input_tokens", "output_tokens"]],
+                on=["nid", "prompt_version"], how="left", validate="one_to_one").fillna("")
+    d = d.rename(columns={"bucket": "combined_bucket", "claude_confidence": "confidence", "claude_model": "model"})
+    d["combined_outcome"] = [triage.outcome(b, o) for b, o in zip(d["combined_bucket"], d["official_class"])]
+    return d
 
 
 def score(bucket, official):
@@ -150,13 +175,12 @@ def score(bucket, official):
             "high_risk_calls": int((bucket == triage.HIGH).sum()), "false_alarms": int(((bucket == triage.HIGH) & ~one).sum())}
 
 
-def report(preds, reads):
-    d = decisions(preds, reads)
+def report(d):
     d = d[d["official_class"].isin(triage.CLASSES)]
     out = {}
-    for name, g in list(d.groupby("kind")) + ([("all", d)] if len(d) else []):
+    for name, g in list(d.groupby("kind")) + (list(d[d["kind"] == "live"].groupby("how")) if "how" in d else []) + ([("all", d)] if len(d) else []):
         o = g["official_class"]
-        cost = g["input_tokens"].astype(int).sum() * PRICE_IN / 1e6 + g["output_tokens"].astype(int).sum() * PRICE_OUT / 1e6
+        cost = pd.to_numeric(g["input_tokens"]).sum() * PRICE_IN / 1e6 + pd.to_numeric(g["output_tokens"]).sum() * PRICE_OUT / 1e6
         alone = pd.Series([bucket_for(c) if s == "sure" else triage.REVIEW for c, s in zip(g["claude_class"], g["confidence"])], index=g.index)
         out[name] = {"graded": len(g), "class_1": int((o == "Class 1").sum()),
                      "model_exact_right": int((g["model_class"] == o).sum()), "claude_exact_right": int((g["claude_class"] == o).sum()),
@@ -197,8 +221,11 @@ def main(kind, client=None, root="."):
             print(f"READ {a['official_class']} ({a['confidence']}) | official {r['official_class'] or 'none yet'} | {r['title'][:90]}")
         reads = pd.concat([reads, pd.DataFrame(rows, columns=COLS).astype(str)], ignore_index=True)
         reads.to_csv(root / READS, index=False)
-    pd.concat([decisions(preds, reads), waiting(preds, reads)], ignore_index=True).to_csv(root / "data/decisions.csv", index=False)
-    rep = {"mode": "official since 2026-12-24 (early trial)", "model": MODEL, "prompt_version": PROMPT_VERSION, "results": report(preds, reads)}
+    record.append(root, to_lock(preds, reads, record.read(root)))
+    locked = official(preds, reads, record.read(root))
+    locked.to_csv(root / "data/decisions.csv", index=False)
+    rep = {"mode": "official since 2026-12-24 (early trial)", "model": MODEL, "prompt_version": PROMPT_VERSION, "rule_version": RULE_VERSION, "results": report(locked),
+           "what_if_todays_rule_and_prompt": report(decisions(preds, reads))}
     (root / "data/claude_summary.json").write_text(json.dumps(rep, indent=2) + "\n")
     print(json.dumps(rep["results"], indent=1))
     return 1 if failed else 0

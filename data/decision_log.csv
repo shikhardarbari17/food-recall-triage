@@ -1,0 +1,41 @@
+nid,kind,how,decided_at,rule_version,model_version,prompt_version,claude_model,model_class,model_confidence,p_class_1,claude_class,claude_confidence,bucket,why,official_class_then,saved_from
+83160,live,by hand,2026-12-24T08:35:50Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.6952,0.6952,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+83164,live,by hand,2026-12-24T08:35:52Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.6855,0.1393,Class 1,not sure,Human review,They disagree,Class 2,commit c28d1dc
+82904,test,test,2026-12-24T08:35:56Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.6113,0.0259,Class 2,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+82925,test,test,2026-12-24T08:35:58Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.9506,0.0176,Class 3,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+77435,test,test,2026-12-24T08:36:00Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.4513,0.4513,Class 1,not sure,Human review,Claude has a reservation,Class 1,commit c28d1dc
+82913,test,test,2026-12-24T08:36:03Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.7114,0.0192,Class 2,not sure,Human review,Claude has a reservation,Class 3,commit c28d1dc
+82940,test,test,2026-12-24T08:36:05Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.8638,0.0264,Class 2,not sure,Human review,Claude has a reservation,Class 3,commit c28d1dc
+82929,test,test,2026-12-24T08:36:06Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.4913,0.4913,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+82943,test,test,2026-12-24T08:36:08Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.7773,0.0064,Class 3,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+82958,test,test,2026-12-24T08:36:10Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.595,0.595,Class 1,not sure,Human review,Claude has a reservation,Class 1,commit c28d1dc
+82966,test,test,2026-12-24T08:36:13Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.3834,0.3029,Class 2,sure,Human review,They disagree,Class 2,commit c28d1dc
+82967,test,test,2026-12-24T08:36:16Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.6376,0.1373,Class 2,not sure,Human review,Claude has a reservation,Class 2,commit c28d1dc
+82969,test,test,2026-12-24T08:36:18Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.5791,0.5791,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+82979,test,test,2026-12-24T08:36:20Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.4815,0.4815,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+82984,test,test,2026-12-24T08:36:22Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.5235,0.5235,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+82994,test,test,2026-12-24T08:36:25Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.4911,0.0333,Class 2,not sure,Human review,They disagree,Class 2,commit c28d1dc
+82999,test,test,2026-12-24T08:36:27Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.9072,0.0313,Class 2,sure,Not flagged,Both agree,Class 2,commit c28d1dc
+83032,test,test,2026-12-24T08:36:29Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.6017,0.2093,Class 1,sure,Human review,They disagree,Class 2,commit c28d1dc
+83033,test,test,2026-12-24T08:36:31Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.6159,0.0703,Class 3,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+83035,test,test,2026-12-24T08:36:33Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.6383,0.0296,Class 2,not sure,Human review,They disagree,Class 2,commit c28d1dc
+83037,test,test,2026-12-24T08:36:34Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.4975,0.0151,Class 2,not sure,Human review,They disagree,Class 2,commit c28d1dc
+83042,test,test,2026-12-24T08:36:36Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.4871,0.1537,Class 3,sure,Human review,They disagree,Class 3,commit c28d1dc
+82764,test,test,2026-12-24T08:36:39Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.6996,0.6996,Class 1,not sure,Human review,Claude has a reservation,Class 1,commit c28d1dc
+83080,test,test,2026-12-24T08:36:41Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.6517,0.0078,Class 2,not sure,Human review,Claude has a reservation,Class 2,commit c28d1dc
+83022,test,test,2026-12-24T08:36:44Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.4275,0.2407,Class 2,sure,Human review,They disagree,Class 2,commit c28d1dc
+83051,test,test,2026-12-24T08:36:46Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.9565,0.9565,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+83096,test,test,2026-12-24T08:36:47Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.9778,0.0028,Class 3,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+83097,test,test,2026-12-24T08:36:49Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.9692,0.013,Class 3,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+83095,test,test,2026-12-24T08:36:51Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.9743,0.0065,Class 3,sure,Not flagged,Both agree,Class 3,commit c28d1dc
+83099,test,test,2026-12-24T08:36:53Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.8798,0.077,Class 2,sure,Not flagged,Both agree,Class 2,commit c28d1dc
+83108,test,test,2026-12-24T08:36:54Z,r1,v0,p2,claude-sonnet-5-6,Class 3,0.5004,0.2089,Class 1,sure,Human review,They disagree,Class 1,commit c28d1dc
+83110,test,test,2026-12-24T08:36:56Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.8862,0.8862,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+83120,test,test,2026-12-24T08:36:58Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.5677,0.1571,Class 1,not sure,Human review,They disagree,Class 2,commit c28d1dc
+83113,test,test,2026-12-24T08:37:00Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.4893,0.4893,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+83125,test,test,2026-12-24T08:37:01Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.4005,0.4005,Class 1,sure,High risk,Both agree,Class 2,commit c28d1dc
+83132,test,test,2026-12-24T08:37:03Z,r1,v0,p2,claude-sonnet-5-6,Class 1,0.5204,0.5204,Class 1,sure,High risk,Both agree,Class 1,commit c28d1dc
+83133,test,test,2026-12-24T08:37:05Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.3786,0.2461,Class 1,sure,Human review,They disagree,Class 1,commit c28d1dc
+83137,test,test,2026-12-24T08:37:07Z,r1,v0,p2,claude-sonnet-5-6,Class 2,0.4898,0.378,Class 1,sure,Human review,They disagree,Class 1,commit c28d1dc
+83183,live,by itself,2026-12-25T17:21:55Z,r2,v0,p2,claude-sonnet-5-6,Class 3,0.4119,0.2152,Class 2,not sure,Human review,They disagree,Class 1,commit 79c2384
+83184,live,by itself,2026-12-25T17:21:56Z,r2,v0,p2,claude-sonnet-5-6,Class 2,0.621,0.2976,Class 2,sure,Not flagged,Both agree,Class 1,commit 79c2384

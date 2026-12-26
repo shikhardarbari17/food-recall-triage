@@ -3,6 +3,7 @@ name: Daily recall check
 on:
   schedule:
     - cron: "37 10 * * *"   # 5:37 am Toronto in winter, 6:37 am in summer
+    - cron: "37 16 * * *"   # second start each day, in case GitHub skips one. Running twice changes nothing
   workflow_dispatch:
     inputs:
       claude_test:
@@ -27,16 +28,23 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -q -r requirements.txt
-      - name: Test the pipeline
-        run: python -m pytest -q
+      - name: Install and test the pipeline
+        id: tests
+        continue-on-error: true
+        run: |
+          pip install -q -r requirements.txt
+          python -m pytest -q
       - name: Check the government file and score new recalls
+        id: score
+        if: steps.tests.outcome == 'success'
+        continue-on-error: true
         run: |
           set -o pipefail
           python run_daily.py | tee result.txt
           { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Claude reads new recalls and the combined rule decides
         id: claude
+        if: steps.score.outcome == 'success'
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -46,17 +54,34 @@ jobs:
           python second_reader.py live | tee claude.txt
           if [ "$CLAUDE_TEST" = "true" ]; then python second_reader.py test | tee -a claude.txt; fi
           { echo '```'; cat claude.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Prepare the website data and Excel file
-        run: python build_site_data.py
+      - name: Prepare the website data and check that no old record changed
+        id: verify
+        if: steps.score.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python build_site_data.py
+          python record.py verify
+      - name: Log a stopped run
+        if: steps.verify.outcome != 'success'
+        env:
+          WHY: ${{ steps.tests.outcome != 'success' && 'install or tests failed' || steps.score.outcome != 'success' && 'government file or scoring failed' || 'the old record would change, or the website data failed' }}
+        run: |
+          git checkout -- data
+          git clean -fdq data
+          python log_failure.py "$WHY"
       - name: Save the results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "Daily check $(date -u +%F)"
-          git push
-      - name: Report a Claude problem
-        if: steps.claude.outcome == 'failure'
+          for n in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+      - name: Report a problem
+        if: steps.verify.outcome != 'success' || steps.claude.outcome != 'success'
         run: |
-          echo "::error::The Claude step had a problem. The recall scoring above was saved normally."
+          echo "::error::The run had a problem. See data/run_log.csv and the steps above. Nothing already saved was changed."
           exit 1

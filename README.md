@@ -4,14 +4,15 @@ A risk triage system for Canadian food recalls. It predicts how the Canadian Foo
 
 **Not for safety decisions.** For real recall information, use the official [Recalls and Safety Alerts](https://recalls-rappels.canada.ca/en) site.
 
-**Status:** version 0 scores recalls daily. Claude reads every new recall too, and their combined decision is the official result, as an early trial. Still to come: a dashboard.
+**Status:** version 0 scores recalls daily. Claude reads every new recall too, and their combined decision is the official result, as an early trial. A dashboard is built but not online yet.
 
 ## How it works
 
 1. Once a day, `run_daily.py` checks the government file. If nothing changed, it logs the check and stops.
 2. Each new recall is scored once. That prediction is locked and never rewritten.
 3. Claude reads the same recall independently. The two opinions together decide the bucket: **Not flagged**, **Human review** or **High risk**.
-4. The decision is graded against the official class. Later changes to that class are logged.
+4. The decision is saved once in `data/decision_log.csv` with its rule, model and prompt version, and is never rewritten. Before saving, every run checks that no old row changed.
+5. The decision is graded against the official class. Later changes to that class are logged.
 
 "Not flagged" means "not predicted to be Class 1". It does not mean safe.
 
@@ -36,17 +37,19 @@ Claude reads every new recall. It gets CFIA's class definitions, the recall text
 - **Claude could not read it yet:** a person decides.
 - **The model is not confident enough:** a person decides. It needs 45% to agree on high risk and 60% to agree on not high risk. In the 2023 to 2026 replay (model alone), high-risk calls under 45% were right 7 of 24 times, and 51 of 173 not-high-risk calls under 60% were really high risk.
 
-Test on all 38 classified food recalls from November and December 2026, after Claude's training data ends:
+All 40 classified food recalls from November 4 to December 24, 2026, after Claude's training data ends. 36 were a test run on December 24, 2 were started by hand, and only 2 were handled by the scheduled run. Each decision counts as it was first made:
 
 | | Model alone | Claude and model together |
 |---|---|---|
-| Exact class right | 25 of 38 | Claude: 31 of 38 |
-| Sent to a person | 23 | 20 |
-| High-risk recalls caught automatically (of 15) | 2 | 9 |
-| High-risk recalls missed | 0 | 0 |
-| False alarms | 0 | 0 (1 before the confidence limits) |
+| Exact class right | 25 of 40 | Claude: 31 of 40 |
+| Sent to a person | 25 | 20 |
+| High-risk recalls caught automatically (of 17) | 2 | 9 |
+| High-risk recalls missed | 0 | 1 |
+| False alarms | 0 | 1 |
 
-**The confidence limits were added after seeing that one false alarm, so its removal is not proof that they work.** Only new recalls can show that.
+**The one false alarm was decided before the confidence limits existed.** With today's rule it would have gone to a person, but the limits were added after seeing it, so that is not proof that they work. Only new recalls can show that.
+
+**A free lookup does as well so far.** Copying the official class of the closest past recall also gets 31 of 40 right.
 
 **This is a small sample.** Claude's lead over the model could still be luck. Every opinion is in `data/claude_reads.csv` and every combined decision in `data/decisions.csv`.
 
@@ -68,8 +71,9 @@ Test on all 38 classified food recalls from November and December 2026, after Cl
 | `tests/` | Checks for edited recalls, late classes and broken files |
 | `data/predictions.csv` | Every prediction and its grade |
 | `data/claude_reads.csv` | Every Claude opinion, with its reason |
-| `data/decisions.csv` | Model, Claude and combined decision side by side |
-| `data/run_log.csv`, `data/events.csv` | Every run, and every change to a known recall |
+| `record.py`, `data/decision_log.csv` | The locked record of decisions, and the check that protects it |
+| `data/decisions.csv` | The locked decisions with today's official class and grade |
+| `data/run_log.csv`, `data/events.csv` | Every run, including stopped ones, and every change to a known recall |
 
 Contains information licensed under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada). Source: [Recalls and Safety Alerts dataset](https://open.canada.ca/data/en/dataset/d38de914-c94c-429b-8ab1-8776c31643e3).
 

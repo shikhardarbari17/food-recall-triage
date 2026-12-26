@@ -3,6 +3,9 @@
 Usage: python build_version.py v0 path/to/HCRSAMOpenData.json
 Every past quarter is scored by a model trained only on earlier quarters, with cut-offs set on
 the eight quarters before it. The final model then learns from everything up to the snapshot.
+
+It only adds a candidate: models/<version>.* and data/replays/<version>.csv. The live predictions,
+the version in use and every other data file stay as they are. An existing version is never replaced.
 """
 import json
 import sys
@@ -53,6 +56,8 @@ def prediction(r, probs, low, high, source, version, when):
 
 
 def main(version, path):
+    if Path(f"models/{version}.json").exists() or Path(f"models/{version}.joblib").exists():
+        sys.exit(f"{version} already exists. Pick a new version name.")
     raw = Path(path).read_bytes()
     food, sha = check(raw)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -60,19 +65,14 @@ def main(version, path):
     records = d.to_dict("records")
     preds = pd.DataFrame([prediction(records[i], p[i], lo, hi, "replay", version, now) for i, lo, hi in rows])
     Path("models").mkdir(exist_ok=True)
-    Path("data").mkdir(exist_ok=True)
+    Path("data/replays").mkdir(parents=True, exist_ok=True)
     joblib.dump(triage.fit(x, d.y, d.date), f"models/{version}.joblib", compress=3)
-    card = {"version": version, "built_at": now, "status": "current", "method": "logistic regression on title, product, issue, category",
+    card = {"version": version, "built_at": now, "status": "candidate", "method": "logistic regression on title, product, issue, category",
             "trained_on": len(d), "trained_from": str(d.date.min().date()), "trained_to": str(d.date.max().date()),
             "cut_low": low, "cut_high": high, "snapshot_sha256": sha, "scikit_learn": sklearn.__version__,
             "replay": triage.summarize(preds)}
     Path(f"models/{version}.json").write_text(json.dumps(card, indent=2) + "\n")
-    Path("models/current.txt").write_text(version + "\n")
-    preds.to_csv("data/predictions.csv", index=False)
-    pd.DataFrame([{"nid": r["NID"], "fingerprint": triage.fingerprint(r), "official_class": r["Recall class"].strip()}
-                  for r in food]).to_csv("data/known_recalls.csv", index=False)
-    triage.past_table(food).to_csv("data/past_recalls.csv", index=False)
-    Path("data/state.json").write_text(json.dumps({"etag": "", "file_time": "", "sha256": sha, "food_records": len(food)}, indent=2) + "\n")
+    preds.to_csv(f"data/replays/{version}.csv", index=False)
     print(json.dumps(card, indent=2))
 
 
