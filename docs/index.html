@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Recall Triage: a live AI evaluation by Shikhar Darbari</title>
+<meta name="description" content="Claude and a machine learning model predict how dangerous each new Canadian food recall is, then get graded against the official answer. Checked daily.">
+<meta property="og:title" content="Can AI spot a dangerous food recall?">
+<meta property="og:description" content="A live AI evaluation. Predicted daily, graded against the official answer, misses included.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0E1512;--ink:#F5F4EE;--soft:#C9D1CC;--dim:#A9B3AD;--line:#26332D;--edge:#4A5A52;--good:#54C896;--warn:#E9B949}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Space Grotesk',system-ui,sans-serif;padding:4rem 1.5rem 5rem}
+main{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:5.5rem}
+section,header{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+h1,h2,p,ol,dl,dd{margin:0}
+h1{font-size:clamp(2.3rem,5.4vw,4rem);line-height:1.08;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(1.55rem,3.2vw,2rem);line-height:1.2;text-wrap:balance}
+p{max-width:66ch;color:var(--soft)}
+.lead{font-size:20px}.dim{color:var(--dim)}
+.status{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:15px;color:var(--dim)}
+.status b{color:var(--good)}.status b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:.5rem}
+.status b.late{color:var(--warn)}
+.links{display:flex;flex-wrap:wrap;gap:.75rem}
+.links a{display:inline-flex;align-items:center;min-height:46px;padding:0 1.3rem;border-radius:999px;border:1px solid var(--edge);color:var(--ink);font-weight:500;text-decoration:none}
+.links a:first-child{background:var(--good);border-color:var(--good);color:var(--bg);font-weight:700}
+a{color:var(--good)}a:hover{opacity:.85}a:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+.rows{list-style:none;padding:0}
+.rows li{display:flex;flex-wrap:wrap;gap:.35rem 2rem;padding:1.2rem 0;border-top:1px solid var(--line)}
+.rows .k{flex:0 0 210px;font-size:19px;font-weight:700;color:var(--good)}
+.rows .v{flex:1 1 300px;color:var(--soft)}.rows strong{display:block;font-size:19px;color:var(--ink)}
+.rows .warn{color:var(--warn)}.rows .ink{color:var(--ink)}
+#dots{display:flex;flex-wrap:wrap;gap:10px}
+#dots i{width:clamp(26px,4.4vw,48px);aspect-ratio:1;border-radius:50%;border:3px solid var(--soft)}
+#dots .c{background:var(--good);border-color:var(--good)}#dots .m{background:var(--warn);border-color:var(--warn)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
+.counts dt{font-size:2.6rem;font-weight:700;line-height:1.1}.counts div:first-child dt{color:var(--good)}.counts div:last-child dt{color:var(--warn)}
+.scroll{overflow-x:auto}table{width:100%;min-width:660px;border-collapse:collapse;text-align:left}
+th,td{padding:1rem 1rem 1rem 0;border-bottom:1px solid var(--line)}thead th{font-weight:500;font-size:15px;color:var(--dim);border-color:var(--edge)}
+footer{color:var(--dim);font-size:15px;max-width:72ch}
+@media(max-width:560px){body{padding:2.5rem 1.1rem 4rem}main{gap:4rem}.rows .k{flex-basis:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="status"><b id="run">Running daily</b><span id="checked">Last check: December 27, 2026</span><span>Live since December 24, 2026</span><span>Monitored by Claude Duet</span></div>
+<h1>Can AI spot a dangerous food recall?</h1>
+<p class="lead">When food is recalled in Canada, the Canadian Food Inspection Agency (CFIA) rates how dangerous it is. This system tries to predict that rating without seeing it, then checks itself against the real answer. The goal is to learn from every answer and get as close to 100% right as possible.</p>
+<nav class="links" aria-label="Project links"><a href="https://github.com/shikhardarbari17/food-recall-triage">See the code</a><a href="https://github.com/shikhardarbari17/food-recall-triage/actions">See every daily run</a></nav>
+</header>
+
+<section>
+<h2>What happens every day</h2>
+<p>The government has put out a fresh recall file every evening since this project began. New food recalls come about 240 times a year, so some days there is nothing new to judge.</p>
+<ol class="rows">
+<li><span class="k">About 9 pm</span><span class="v"><strong>The government updates its file</strong>It lists every recall, with the official risk class for almost every food recall.</span></li>
+<li><span class="k">Twice the next day</span><span class="v"><strong>The system checks for new recalls</strong>A scheduled automation starts it and downloads the newest file.</span></li>
+<li><span class="k">If there is a new one</span><span class="v"><strong>Claude and the machine learning model make their predictions</strong>The official class is hidden from both of them.</span></li>
+<li><span class="k">Right after</span><span class="v"><strong>The answer is revealed</strong>The prediction is graded against the CFIA class and locked. Wrong answers stay on this page.</span></li>
+<li><span class="k">8 pm</span><span class="v"><strong>A Claude Duet agent monitors the system</strong>It looks for missing runs, misses and false alarms. Its instructions are to watch only, never to change anything.</span></li>
+</ol>
+</section>
+
+<section>
+<h2>The rules: both must agree, or a person decides</h2>
+<p>Claude and the machine learning model work separately. Each picks one of the three official classes: high, moderate or low risk. Then one fixed rule decides.</p>
+<ol class="rows">
+<li><span class="k warn">High risk</span><span class="v"><strong>Both say high risk</strong>Claude must be sure, and the machine learning model at least 45% confident.</span></li>
+<li><span class="k">Not flagged</span><span class="v"><strong>Both pick the same lower class</strong>Moderate or low. Claude must be sure, and the machine learning model at least 60% confident.</span></li>
+<li><span class="k ink">A person decides</span><span class="v"><strong>Anything else</strong>They disagree, Claude has a doubt, the machine learning model is not confident enough, or Claude could not read the recall.</span></li>
+</ol>
+</section>
+
+<section>
+<h2><span id="high">17</span> recalls were officially high risk. Here is where they went.</h2>
+<div id="dots" role="img" aria-label="9 caught, 7 sent to a person, 1 missed"></div>
+<dl class="counts">
+<div><dt id="caught">9</dt><dd>caught automatically</dd></div>
+<div><dt id="person">7</dt><dd>sent to a person, because the two did not agree with confidence</dd></div>
+<div><dt id="missed">1</dt><dd>missed: <span id="misslist">Terra Coffee brand Marshmallow Bliss Hot Chocolate recalled due to undeclared soy</span></dd></div>
+</dl>
+<p class="dim"><span id="graded">40</span> recalls graded so far. False alarms: <span id="alarms">1</span><span id="alarmnote">, decided before the confidence limits above were added</span>. <span id="tested">36</span> were a starting test on recalls from November and December 2026, and <span id="live">4</span> came in live.<span id="early"> That is too few to say how good it is.</span></p>
+<p class="dim" id="offline" hidden>The live numbers could not load. These are from December 27, 2026.</p>
+</section>
+
+<section>
+<h2>Is it getting better? Not known yet.</h2>
+<p>Each official answer, right or wrong, will be used to train the next version. That version then sits an exam against the first one, with the pass mark set in advance. Perfect may not be possible: even near-identical recalls got the same official class only 88% of the time.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Version results"><table>
+<thead><tr><th scope="col">Version</th><th scope="col">Exact risk class right</th><th scope="col">High risk missed</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row">First version</th><td id="exact">Claude 31 of 40, machine learning model 25 of 40</td><td id="missrate">1 of 17</td><td>In use</td></tr>
+<tr><th scope="row">Simple lookup, no AI</th><td id="lookup">31 of 40</td><td class="dim">Not used to decide</td><td>The bar to beat</td></tr>
+<tr><th scope="row">Safer rule</th><td class="dim">Exam not run yet</td><td class="dim">Exam not run yet</td><td>Next</td></tr>
+</tbody></table></div>
+<p class="dim">The simple lookup copies the official class of the most similar past recall.</p>
+</section>
+
+<section>
+<h2>Checkpoints</h2>
+<ol class="rows">
+<li><span class="k">December 24, 2026</span><span class="v"><strong>Went live</strong>First version trained on 2,238 past recalls. Daily checks began.</span></li>
+<li><span class="k">December 25, 2026</span><span class="v"><strong>First miss</strong>Claude and the machine learning model both called a high-risk recall moderate.</span></li>
+<li><span class="k">December 26, 2026</span><span class="v"><strong>Audited and locked</strong>All 40 results were rechecked against the government file. Old decisions can no longer change.</span></li>
+<li><span class="k warn">Next</span><span class="v"><strong>Safer rule</strong>Tested against the first version on recalls the test Claude has never seen.</span></li>
+<li><span class="k warn">Then</span><span class="v"><strong>Learning from its answers</strong>The machine learning model is retrained on right and wrong answers. A person approves each update.</span></li>
+<li><span class="k warn">Late January 2027</span><span class="v"><strong>30-day review</strong>What broke, what improved and what did not.</span></li>
+</ol>
+</section>
+
+<footer>Built by <a href="https://digitalshikhar.netlify.app/">Shikhar Darbari</a>. Data: <a href="https://recalls-rappels.canada.ca/en">Government of Canada recalls and safety alerts</a>. An independent student project, not affiliated with the CFIA. Not safety advice: check the official recall notice.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), put = (id, v) => { $(id).textContent = v; };
+function draw(c, p, m) {
+  $('dots').replaceChildren(...['c', 'p', 'm'].flatMap((k, i) => Array.from({ length: [c, p, m][i] }, () => Object.assign(document.createElement('i'), { className: k }))));
+  $('dots').setAttribute('aria-label', `${c} caught, ${p} sent to a person, ${m} missed`);
+}
+draw(9, 7, 1);
+fetch('https://raw.githubusercontent.com/shikhardarbari17/food-recall-triage/main/data/site.json', { cache: 'no-cache' })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((d) => {
+    const g = d.recalls.filter((r) => r.official), high = g.filter((r) => r.official === 1), n = g.length;
+    const inBucket = (b) => high.filter((r) => r.bucket === b), right = (k) => g.filter((r) => r[k] === r.official).length;
+    const c = inBucket('High risk').length, p = inBucket('Human review').length, miss = inBucket('Not flagged'), live = g.filter((r) => r.how !== 'test').length;
+    const when = new Date(d.checked_at);
+    if (!n || isNaN(when)) throw new Error('unexpected data');
+    draw(c, p, miss.length);
+    put('high', high.length); put('caught', c); put('person', p); put('missed', miss.length);
+    put('misslist', miss.map((r) => r.title).join('; '));
+    put('graded', n); put('alarms', g.filter((r) => r.bucket === 'High risk' && r.official !== 1).length);
+    put('tested', n - live); put('live', live); $('early').hidden = live >= 100; $('alarmnote').hidden = $('alarms').textContent !== '1';
+    put('exact', `Claude ${right('claude')} of ${n}, machine learning model ${right('model')} of ${n}`);
+    put('missrate', `${miss.length} of ${high.length}`); put('lookup', `${right('lookup')} of ${n}`);
+    put('checked', 'Last check: ' + when.toLocaleString('en-CA', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Toronto' }) + ' Toronto time');
+    if (Date.now() - when > 36 * 3600e3) { put('run', 'Daily check is late'); $('run').className = 'late'; }
+  })
+  .catch(() => { $('offline').hidden = false; });
+</script>
+</body>
+</html>

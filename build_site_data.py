@@ -26,13 +26,17 @@ def rows(root):
 
 
 def site_json(d, root):
+    past = sr.read_csv(root / "data/past_recalls.csv").set_index("nid")["official_class"]
     log = sr.read_csv(root / "data/run_log.csv")
     old = json.loads((root / "data/claude_summary.json").read_text())["results"].get("all", {})
     num = lambda c: int(c[-1]) if c in triage.CLASSES else 0
+    # the free baseline: copy the official class of the closest earlier recall. 0 means there was none
+    lookup = lambda r: num(past.get((r["similar_nids"].split() or [""])[0], ""))
     return {"checked_at": log["time"].iloc[-1], "recalls": [
         {"id": r["nid"], "title": r["title"], "date": r["last_updated"], "url": r["url"], "bucket": r["combined_bucket"], "why": r["why"],
          "model": num(r["model_class"]), "model_confidence": round(r["model_confidence"], 3), "claude": num(r["claude_class"]),
-         "sure": r["confidence"] == "sure", "reason": r["reason"], "official": num(r["official_class"])} for r in d.to_dict("records")],
+         "sure": r["confidence"] == "sure", "reason": r["reason"], "official": num(r["official_class"]),
+         "how": r["how"], "lookup": lookup(r)} for r in d.to_dict("records")],
         "proof": {k: old.get(k) for k in ("graded", "class_1", "model_alone", "claude_alone", "combined")}}
 
 

@@ -28,3 +28,15 @@ def test_no_key_still_sends_new_recalls_to_a_person(tmp_path, monkeypatch):
     (tmp_path / "data/decision_log.csv").unlink()
     assert sr.main("live", root=tmp_path) == 1
     assert set(sr.read_csv(tmp_path / "data/decisions.csv")["combined_bucket"]) == {"Human review"}
+
+
+def test_public_page_numbers_on_the_sample(tmp_path):
+    """The figures the public page works out for itself: 17 high risk = 9 caught + 7 to a person + 1 missed; lookup 31 of 40."""
+    shutil.copytree(SAMPLE / "data", tmp_path / "data")
+    sr.main("live", root=tmp_path)
+    b.main(tmp_path)
+    r = json.loads((tmp_path / "data/site.json").read_text())["recalls"]
+    high = [x["bucket"] for x in r if x["official"] == 1]
+    assert [high.count(k) for k in ("High risk", "Human review", "Not flagged")] == [9, 7, 1]
+    assert [sum(x[k] == x["official"] for x in r) for k in ("claude", "model", "lookup")] == [31, 25, 31]
+    assert sum(x["how"] == "test" for x in r) == 36

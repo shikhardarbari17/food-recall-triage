@@ -4,7 +4,7 @@ A risk triage system for Canadian food recalls. It predicts how the Canadian Foo
 
 **Not for safety decisions.** For real recall information, use the official [Recalls and Safety Alerts](https://recalls-rappels.canada.ca/en) site.
 
-**Status:** version 0 scores recalls daily. Claude reads every new recall too, and their combined decision is the official result, as an early trial. A dashboard is built but not online yet.
+**Status:** version 0 scores recalls daily. Claude reads every new recall too, and their combined decision is the official result, as an early trial. The public results page is in `docs/` and reads the daily results by itself.
 
 ## How it works
 

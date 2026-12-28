@@ -13,7 +13,9 @@
    "claude": 2,
    "sure": true,
    "reason": "The deciding factor is an undeclared soy allergen, which CFIA has consistently rated Class 2 in the similar past recalls, as soy reactions are usually less severe than those to major triggers like peanut or milk. Nothing about this hot chocolate mix suggests an unusually high risk.",
-   "official": 1
+   "official": 1,
+   "how": "by itself",
+   "lookup": 2
   },
   {
    "id": "83183",
@@ -27,7 +29,9 @@
    "claude": 2,
    "sure": false,
    "reason": "Undeclared wheat is usually treated as a moderate risk (Class 2), but similar BBQ rub recalls were rated Class 3, likely because a rub contributes little allergen per serving, so the evidence points two ways.",
-   "official": 1
+   "official": 1,
+   "how": "by itself",
+   "lookup": 3
   },
   {
    "id": "83164",
@@ -41,7 +45,9 @@
    "claude": 1,
    "sure": false,
    "reason": "Undeclared sesame is a priority allergen that can cause severe or fatal reactions, and consumers would not necessarily expect it in a chicken kebab. Past sesame recalls range from Class 1 to Class 3, so the class is uncertain.",
-   "official": 2
+   "official": 2,
+   "how": "by hand",
+   "lookup": 2
   },
   {
    "id": "83160",
@@ -55,7 +61,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared egg is a priority allergen that can cause severe or fatal reactions in allergic consumers, and all the close matches, including frozen fish cake products, were Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "by hand",
+   "lookup": 1
   },
   {
    "id": "83137",
@@ -69,7 +77,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared milk is a potentially life-threatening allergen hazard, and this appears to be a plant-based brand that people avoiding dairy would likely trust and eat. The closest recent undeclared-milk recalls in grain products were Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83133",
@@ -83,7 +93,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared sesame is a priority allergen that can cause severe or fatal reactions, and a chili sauce gives allergic consumers no reason to expect it; the closest recent condiment recalls for this hazard were Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83132",
@@ -97,7 +109,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared peanut is a potentially life-threatening allergen, and peanut would be unexpected in hummus; the closest past recalls of hummus with undeclared peanut were all Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83125",
@@ -111,7 +125,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared peanut, a common cause of severe and potentially fatal allergic reactions, is in a ready-made curry where allergic consumers would not expect it, and the undeclared mustard adds to the allergen risk.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83113",
@@ -125,7 +141,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Wheat, a priority allergen, is in products marketed as gluten free, so wheat-allergic and celiac consumers are likely to eat them trusting the label; the closest precedents, PC gluten-free chicken strips with undeclared wheat, were Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83120",
@@ -139,7 +157,9 @@
    "claude": 1,
    "sure": false,
    "reason": "Undeclared egg is a potentially serious allergen hazard in a ready meal that egg-allergic people would not expect to contain egg, and most close precedents were Class 1. Some similar cases, such as a lasagna recall, were Class 2, so the call is not certain.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83110",
@@ -153,7 +173,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Listeria monocytogenes in a ready-to-eat sheep cheese poses a serious risk, especially to pregnant, elderly and immunocompromised people, and the closest past cheese recalls for Listeria were all Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83108",
@@ -167,7 +189,9 @@
    "claude": 1,
    "sure": true,
    "reason": "A flour sold as \"Wheat Free\" that contains undeclared wheat will likely be eaten by people avoiding wheat, including those with wheat allergy who risk anaphylaxis. The closest precedent, the same brand and product a few weeks earlier, was Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83099",
@@ -181,7 +205,9 @@
    "claude": 2,
    "sure": true,
    "reason": "The closest precedents, all Staphylococcus aureus recalls in cheese and other ready-to-eat foods, were rated Class 2, as the illness is usually short-term and not life-threatening. Nothing in this recall indicates confirmed enterotoxin, illnesses or another factor that would raise the risk.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "83095",
@@ -195,7 +221,9 @@
    "claude": 3,
    "sure": true,
    "reason": "The issue is quality spoilage classed as non-harmful, and comparable meat and poultry spoilage recalls were rated Class 3; spoiled frozen ground beef is likely to be noticed and cooked before eating.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "83097",
@@ -209,7 +237,9 @@
    "claude": 3,
    "sure": true,
    "reason": "This is a yeast and mould spoilage issue that CFIA labels non-harmful, and the closest matches (yeast in hummus and probiotic yogurt) were Class 3. Mould in a honey herb probiotic product could draw Class 2 if vulnerable users are a concern, but the precedents mostly point to low risk.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "83096",
@@ -223,7 +253,9 @@
    "claude": 3,
    "sure": true,
    "reason": "The recall is for quality spoilage flagged as non-harmful, and the closest matches, including a turkey spoilage recall, were mostly Class 3; spoiled chicken would be cooked and is usually noticeable by smell or appearance.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "83051",
@@ -237,7 +269,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Listeria monocytogenes in ready-to-eat cheese can cause serious illness or death, especially in pregnant, elderly and immunocompromised people, and CFIA rated closely matching recalls, including one for these same brands, as Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83022",
@@ -251,7 +285,9 @@
    "claude": 2,
    "sure": true,
    "reason": "The deciding factor is a non-permitted colour in a spice used in small amounts, and the closest colour-related spice recalls (cayenne and hot pepper) were Class 2, although the hot pepper case also involved undeclared gluten.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83080",
@@ -265,7 +301,9 @@
    "claude": 2,
    "sure": false,
    "reason": "The closest precedent, a recent chopped walnut recall for the same shell-fragment hazard, was Class 2, since hard shell pieces can cause dental or mouth injury. Other extraneous material recalls were often Class 3, so the evidence is not decisive.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "82764",
@@ -279,7 +317,9 @@
    "claude": 1,
    "sure": false,
    "reason": "Undeclared wheat is a serious hazard for people with wheat allergy or celiac disease, and the closest recent spice recalls were Class 1. Hing is used in very small amounts, which lowers exposure and leaves some chance of Class 2.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "83042",
@@ -293,7 +333,9 @@
    "claude": 3,
    "sure": true,
    "reason": "The deciding factor is that bulging cans in a sour ale point to likely refermentation, a quality or packaging fault with little illness risk. CFIA's closest precedents for bulging or bursting beverage cans, including beer, were all Class 3.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "83037",
@@ -307,7 +349,9 @@
    "claude": 2,
    "sure": false,
    "reason": "The hazard is hard foreign material (plastic) in a widely eaten canned food, which can cause minor injury or choking but is unlikely to cause serious harm. Past plastic recalls are split between Class 2 and Class 3, with the more recent ones leaning Class 2.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "83035",
@@ -321,7 +365,9 @@
    "claude": 2,
    "sure": false,
    "reason": "The deciding factor is sharp woody stems, a physical hazard that could cause mouth or throat injury, usually non-life-threatening. CFIA has sometimes rated extraneous material in grain products Class 3, and plant-derived fragments could be judged lower risk than metal.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "83033",
@@ -335,7 +381,9 @@
    "claude": 3,
    "sure": true,
    "reason": "The deciding factor is rancidity, a quality and spoilage defect that causes off taste or odour and poses little to no health risk, even though children are likely to eat these cookies. The closest comparable spoilage recall was Class 3.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "83032",
@@ -349,7 +397,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared peanut can cause severe or fatal anaphylaxis, and a vegan prepared meal gives allergic consumers little reason to suspect it, so exposure is likely; the added undeclared sesame increases the risk.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82999",
@@ -363,7 +413,9 @@
    "claude": 2,
    "sure": true,
    "reason": "Generic (non-pathogenic) E. coli in dairy is a hygiene indicator posing moderate risk, and the closest past recalls of cheese for this issue were all Class 2.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "82994",
@@ -377,7 +429,9 @@
    "claude": 2,
    "sure": false,
    "reason": "The deciding factor is a physical hazard from glass pieces in a ready-to-eat dressing, which the closest match (Bonta Pepperonata) and most similar foreign-material recalls rated Class 2. Some glass recalls were rated Class 3, and severity depends on fragment details not given here.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "82984",
@@ -391,7 +445,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared pistachio is a tree nut allergen that can cause life-threatening reactions in a widely eaten candy often given to children, and the closest precedent (the 2026 Cadbury Dairy Milk Oreo bar with undeclared pistachio) was Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82979",
@@ -405,7 +461,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared peanut can cause severe or fatal anaphylaxis, and a non-dairy dessert is likely eaten by allergy-conscious consumers who would not expect it. The closest precedent, Nora's Mint Chip dessert recalled for undeclared peanut the previous month, was Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82969",
@@ -419,7 +477,9 @@
    "claude": 1,
    "sure": true,
    "reason": "The product is sold as wheat free but contains wheat, so people with wheat allergy or celiac disease are likely to choose it on purpose and eat a flour that is largely the hazard, risking serious reactions.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82967",
@@ -433,7 +493,9 @@
    "claude": 2,
    "sure": false,
    "reason": "Undeclared peanut and hazelnut can cause severe reactions, but the closest chocolate and confectionery recalls, including an almond and peanut case, were mostly Class 2. Class 1 remains plausible given how severe peanut allergy can be.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "82966",
@@ -447,7 +509,9 @@
    "claude": 2,
    "sure": true,
    "reason": "The closest precedent is a very recent Ashoka Kathi Roll recall for the same undeclared sesame, which CFIA rated Class 2, and this appears to be a related or expanded recall of the same product line.",
-   "official": 2
+   "official": 2,
+   "how": "test",
+   "lookup": 2
   },
   {
    "id": "82958",
@@ -461,7 +525,9 @@
    "claude": 1,
    "sure": false,
    "reason": "Undeclared wheat is a hidden allergen risk, and the closest precedent, the same brand's French Onion Soup about two weeks earlier, was Class 1; past wheat recalls have also been classed lower, so this is not certain.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82943",
@@ -475,7 +541,9 @@
    "claude": 3,
    "sure": true,
    "reason": "Insects in a dry grain such as brown rice are a quality and regulatory violation with negligible health risk, and the closest past insect recalls in rice, barley, oats and flour were all Class 3.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "82929",
@@ -489,7 +557,9 @@
    "claude": 1,
    "sure": true,
    "reason": "Undeclared milk is a potentially life-threatening allergen hazard for people with milk allergy, and the closest precedent, the same Plantropy Jack'd Up Bites product line recalled three weeks earlier for undeclared milk, was Class 1.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82940",
@@ -503,7 +573,9 @@
    "claude": 2,
    "sure": false,
    "reason": "The deciding factor is metal fragments in a ready-to-drink beer, where they could be swallowed unnoticed and cause injury, though usually not life-threatening. Past metal recalls are split between Class 2 and Class 3, with most of the matches Class 2.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "82913",
@@ -517,7 +589,9 @@
    "claude": 2,
    "sure": false,
    "reason": "The deciding factor is the physical hazard from metal pieces, which the closest recent multi-brand recalls (2024) rated Class 2 as a moderate injury risk. Older similar cases were Class 3, and the size and sharpness of the fragments in this beer are unknown.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "77435",
@@ -531,7 +605,9 @@
    "claude": 1,
    "sure": false,
    "reason": "Undeclared milk can cause severe or fatal reactions in allergic people, who would not expect it in plain roasted soybeans, and most close precedents were Class 1. The amount of milk is unknown and similar recalls have also been Class 2 or 3.",
-   "official": 1
+   "official": 1,
+   "how": "test",
+   "lookup": 1
   },
   {
    "id": "82925",
@@ -545,7 +621,9 @@
    "claude": 3,
    "sure": true,
    "reason": "The deciding factor is that yeast in wine is a quality or spoilage problem with little health risk, and the closest past yeast recalls, including an alcoholic cider, were Class 3.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 3
   },
   {
    "id": "82904",
@@ -559,7 +637,9 @@
    "claude": 2,
    "sure": true,
    "reason": "The deciding factor is metal fragments in a dry mix, a physical hazard that can cause mouth or digestive injury but is unlikely to be life-threatening. The closest recent matches (Griffith Foods dry blends and Sifto salt, both with metal) were Class 2.",
-   "official": 3
+   "official": 3,
+   "how": "test",
+   "lookup": 2
   }
  ],
  "proof": {
