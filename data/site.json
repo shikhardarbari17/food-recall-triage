@@ -1,6 +1,38 @@
 {
- "checked_at": "2026-12-29T22:23:22Z",
+ "checked_at": "2026-12-30T17:56:24Z",
  "recalls": [
+  {
+   "id": "83181",
+   "title": "Farm Boy and King's Vegetarian brand Vegan Tikka Masala recalled due to undeclared peanut and sesame",
+   "date": "2026-12-29",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/farm-boy-and-king-s-vegetarian-brand-vegan-tikka-masala-recalled-due-undeclared-peanut",
+   "bucket": "Human review",
+   "why": "Claude has a reservation",
+   "model": 2,
+   "model_confidence": 0.805,
+   "claude": 2,
+   "sure": false,
+   "reason": "The closest match, a Farm Boy Vegan Tikka Masala recall for the same undeclared peanut and sesame weeks earlier, was Class 2. Undeclared peanut can cause severe reactions and has drawn Class 1 elsewhere, so the call is not certain.",
+   "official": 2,
+   "how": "by itself",
+   "lookup": 2
+  },
+  {
+   "id": "83127",
+   "title": "Cadbury brand Dairy Milk Oreo Candy (treat size bar) recalled due to undeclared pistachio",
+   "date": "2026-12-29",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/cadbury-brand-dairy-milk-oreo-candy-treat-size-bar-recalled-due-undeclared-pistachio-0",
+   "bucket": "High risk",
+   "why": "Both agree",
+   "model": 1,
+   "model_confidence": 0.686,
+   "claude": 1,
+   "sure": true,
+   "reason": "Undeclared pistachio is a tree nut allergen that can cause anaphylaxis in allergic consumers, who would not expect it in a mainstream Oreo chocolate bar. CFIA classed the closest matches, recalls of the same Cadbury product for the same issue, as Class 1.",
+   "official": 2,
+   "how": "by itself",
+   "lookup": 1
+  },
   {
    "id": "83184",
    "title": "Terra Coffee brand Marshmallow Bliss Hot Chocolate recalled due to undeclared soy",
@@ -643,25 +675,25 @@
   }
  ],
  "proof": {
-  "graded": 40,
+  "graded": 42,
   "class_1": 17,
   "model_alone": {
-   "to_person": 25,
+   "to_person": 27,
    "missed_high_risk": 0,
    "high_risk_calls": 2,
    "false_alarms": 0
   },
   "claude_alone": {
-   "to_person": 13,
+   "to_person": 14,
    "missed_high_risk": 1,
-   "high_risk_calls": 14,
-   "false_alarms": 2
+   "high_risk_calls": 15,
+   "false_alarms": 3
   },
   "combined": {
-   "to_person": 20,
+   "to_person": 21,
    "missed_high_risk": 1,
-   "high_risk_calls": 10,
-   "false_alarms": 1
+   "high_risk_calls": 11,
+   "false_alarms": 2
   }
  }
 }
