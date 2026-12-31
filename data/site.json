@@ -1,6 +1,22 @@
 {
- "checked_at": "2026-12-30T22:57:36Z",
+ "checked_at": "2026-12-31T18:04:02Z",
  "recalls": [
+  {
+   "id": "83199",
+   "title": "Fitcook Foodz brand La Squick Squick Poutine Sauce recalled due to undeclared soy",
+   "date": "2026-12-30",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/fitcook-foodz-brand-squick-squick-poutine-sauce-recalled-due-undeclared-soy",
+   "bucket": "Human review",
+   "why": "The model is not confident enough",
+   "model": 2,
+   "model_confidence": 0.576,
+   "claude": 2,
+   "sure": true,
+   "reason": "The deciding factor is undeclared soy, an allergen that usually causes milder reactions, and the closest past soy recalls in condiments and sauces were all Class 2.",
+   "official": 2,
+   "how": "by itself",
+   "lookup": 2
+  },
   {
    "id": "83181",
    "title": "Farm Boy and King's Vegetarian brand Vegan Tikka Masala recalled due to undeclared peanut and sesame",
@@ -675,10 +691,10 @@
   }
  ],
  "proof": {
-  "graded": 42,
+  "graded": 43,
   "class_1": 17,
   "model_alone": {
-   "to_person": 27,
+   "to_person": 28,
    "missed_high_risk": 0,
    "high_risk_calls": 2,
    "false_alarms": 0
@@ -690,7 +706,7 @@
    "false_alarms": 3
   },
   "combined": {
-   "to_person": 21,
+   "to_person": 22,
    "missed_high_risk": 1,
    "high_risk_calls": 11,
    "false_alarms": 2
