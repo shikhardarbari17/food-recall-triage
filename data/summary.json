@@ -1,7 +1,7 @@
 {
-  "last_checked": "2026-12-31T22:09:08Z",
-  "last_result": "Nothing new",
-  "government_file_time": "Thu, 31 Dec 2026 02:27:55 GMT",
+  "last_checked": "2027-01-01T18:28:17Z",
+  "last_result": "Updated",
+  "government_file_time": "Fri, 01 Jan 2027 02:24:36 GMT",
   "model_version": "v0",
   "replay": {
     "scored": 890,
@@ -20,17 +20,17 @@
     "high_risk_precision": 0.8632
   },
   "live": {
-    "scored": 7,
-    "graded": 7,
+    "scored": 9,
+    "graded": 9,
     "waiting_for_class": 0,
-    "class_1": 3,
+    "class_1": 5,
     "not_flagged": 0,
-    "human_review": 7,
+    "human_review": 9,
     "high_risk": 0,
     "missed_high_risk": 0,
     "false_alarms": 0,
-    "class_1_sent_to_review": 3,
-    "exact_class_right": 4,
+    "class_1_sent_to_review": 5,
+    "exact_class_right": 5,
     "missed_rate": 0.0,
     "review_share": 1.0,
     "high_risk_precision": null

@@ -42,3 +42,5 @@ nid,kind,how,decided_at,rule_version,model_version,prompt_version,claude_model,m
 83127,live,by itself,2026-12-30T17:56:33Z,r2,v0,p2,claude-sonnet-5-6,Class 1,0.6856,0.6856,Class 1,sure,High risk,Both agree,Class 2,run 52807402485
 83181,live,by itself,2026-12-30T17:56:33Z,r2,v0,p2,claude-sonnet-5-6,Class 2,0.8054,0.1303,Class 2,not sure,Human review,Claude has a reservation,Class 2,run 52807402485
 83199,live,by itself,2026-12-31T18:04:07Z,r2,v0,p2,claude-sonnet-5-6,Class 2,0.5761,0.307,Class 2,sure,Human review,The model is not confident enough,Class 2,run 53013473275
+83209,live,by itself,2027-01-01T18:28:23Z,r2,v0,p2,claude-sonnet-5-6,Class 2,0.7264,0.1962,Class 1,sure,Human review,They disagree,Class 1,run 53180544506
+83219,live,by itself,2027-01-01T18:28:23Z,r2,v0,p2,claude-sonnet-5-6,Class 1,0.5175,0.5175,Class 1,not sure,Human review,Claude has a reservation,Class 1,run 53180544506

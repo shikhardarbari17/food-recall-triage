@@ -1,6 +1,38 @@
 {
- "checked_at": "2026-12-31T22:09:08Z",
+ "checked_at": "2027-01-01T18:28:17Z",
  "recalls": [
+  {
+   "id": "83219",
+   "title": "Certain Hoof to Mouth Jerky Co. brand beef jerky products recalled due to undeclared milk, mustard and sulphites",
+   "date": "2026-12-31",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/certain-hoof-mouth-jerky-co-brand-beef-jerky-products-recalled-due-undeclared-milk",
+   "bucket": "Human review",
+   "why": "Claude has a reservation",
+   "model": 1,
+   "model_confidence": 0.517,
+   "claude": 1,
+   "sure": false,
+   "reason": "Undeclared milk, a severe allergen, together with mustard and sulphites in jerky that gives consumers no warning points to high risk, but similar past allergen recalls were split between Class 1 and Class 2.",
+   "official": 1,
+   "how": "by itself",
+   "lookup": 1
+  },
+  {
+   "id": "83209",
+   "title": "Pure Sesame Paste recalled due to undeclared peanut",
+   "date": "2026-12-31",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/pure-sesame-paste-recalled-due-undeclared-peanut",
+   "bucket": "Human review",
+   "why": "They disagree",
+   "model": 2,
+   "model_confidence": 0.726,
+   "claude": 1,
+   "sure": true,
+   "reason": "Undeclared peanut can cause severe or fatal anaphylaxis, and the closest matches (tahini and sesame paste products with undeclared peanut) were all Class 1.",
+   "official": 1,
+   "how": "by itself",
+   "lookup": 1
+  },
   {
    "id": "83199",
    "title": "Fitcook Foodz brand La Squick Squick Poutine Sauce recalled due to undeclared soy",
@@ -691,22 +723,22 @@
   }
  ],
  "proof": {
-  "graded": 43,
-  "class_1": 17,
+  "graded": 45,
+  "class_1": 19,
   "model_alone": {
-   "to_person": 28,
+   "to_person": 30,
    "missed_high_risk": 0,
    "high_risk_calls": 2,
    "false_alarms": 0
   },
   "claude_alone": {
-   "to_person": 14,
+   "to_person": 15,
    "missed_high_risk": 1,
-   "high_risk_calls": 15,
+   "high_risk_calls": 16,
    "false_alarms": 3
   },
   "combined": {
-   "to_person": 22,
+   "to_person": 24,
    "missed_high_risk": 1,
    "high_risk_calls": 11,
    "false_alarms": 2
